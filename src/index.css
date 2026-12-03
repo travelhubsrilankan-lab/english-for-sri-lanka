@@ -59,7 +59,18 @@
   html,
   body {
     background-color: #080d1c;
-    color: #f1f5f9;
+    color: #e6ecf5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "kern" 1, "liga" 1;
+  }
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.01em;
+    font-optical-sizing: auto;
   }
 
   ::selection {
@@ -71,6 +82,15 @@
 @layer utilities {
   .font-sinhala {
     font-family: var(--font-sinhala);
+    line-height: 1.72;
+    letter-spacing: 0.008em;
+  }
+  .story-prose {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    line-height: 1.92;
+    letter-spacing: 0.008em;
+    font-optical-sizing: auto;
   }
   .perspective-2000 {
     perspective: 2000px;
@@ -96,25 +116,25 @@
 
 /* Standard sRGB gradients (Chrome 109 / older Chromium compatible — zero oklab) */
 .bg-indigo-cta {
-  background-color: #5b6cff;
-  background-image: linear-gradient(90deg, #5b6cff 0%, #7467f0 100%);
-  box-shadow: 0 0 20px rgba(99, 102, 241, 0.38);
+  background-color: #3b5bdb;
+  background-image: linear-gradient(135deg, #4263eb 0%, #5c7cfa 100%);
+  box-shadow: 0 8px 22px -6px rgba(66, 99, 235, 0.45);
 }
 
 .bg-indigo-cta:hover {
-  background-color: #6b7bff;
-  background-image: linear-gradient(90deg, #6b7bff 0%, #8377f5 100%);
+  background-color: #4c6ef5;
+  background-image: linear-gradient(135deg, #4c6ef5 0%, #748ffc 100%);
 }
 
 .bg-indigo-tab {
-  background-color: #5b6cff;
-  background-image: linear-gradient(90deg, #5b6cff 0%, #7467f0 100%);
-  box-shadow: 0 0 16px rgba(99, 102, 241, 0.34);
+  background-color: #253668;
+  background-image: linear-gradient(135deg, #253668 0%, #2d427d 100%);
+  box-shadow: 0 4px 14px rgba(10, 16, 34, 0.45);
 }
 
 .text-indigo-gradient {
-  color: #7d9cff;
-  background-image: linear-gradient(90deg, #5f8bff 0%, #7a8eff 52%, #a088ff 100%);
+  color: #93b4ff;
+  background-image: linear-gradient(95deg, #93b4ff 0%, #c2d4ff 52%, #f5c96b 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -144,13 +164,13 @@
   color: #fcd34d;
 }
 
-/* Luminous Midnight Navy & Cobalt-Indigo Backdrop matching reference aesthetic */
+/* Deep Editorial Midnight Slate & Subtle Sapphire-Amber Ambient Backdrop */
 .midnight-indigo-backdrop {
-  background-color: #080d1c;
+  background-color: #090e1c;
   background-image:
-    radial-gradient(ellipse 68% 48% at 50% 6%, rgba(67, 97, 238, 0.26) 0%, rgba(30, 58, 138, 0.11) 48%, rgba(8, 13, 28, 0) 78%),
-    radial-gradient(ellipse 46% 36% at 80% 58%, rgba(99, 102, 241, 0.12) 0%, rgba(8, 13, 28, 0) 72%),
-    radial-gradient(ellipse 44% 34% at 18% 72%, rgba(56, 102, 245, 0.08) 0%, rgba(8, 13, 28, 0) 70%);
+    radial-gradient(ellipse 75% 42% at 22% 0%, rgba(59, 91, 219, 0.18) 0%, rgba(24, 42, 92, 0.08) 50%, rgba(9, 14, 28, 0) 78%),
+    radial-gradient(ellipse 55% 38% at 86% 12%, rgba(245, 185, 66, 0.08) 0%, rgba(9, 14, 28, 0) 70%),
+    radial-gradient(ellipse 50% 40% at 65% 80%, rgba(45, 72, 160, 0.09) 0%, rgba(9, 14, 28, 0) 74%);
 }
 
 /* Audio wave animation */

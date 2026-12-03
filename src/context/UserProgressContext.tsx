@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import {
   User,
   onAuthStateChanged,
@@ -15,7 +15,14 @@ import {
   runTransaction,
   serverTimestamp,
 } from 'firebase/firestore';
-import { auth, db, googleProvider, handleFirestoreError, OperationType } from '../firebase';
+import {
+  auth,
+  db,
+  googleProvider,
+  handleFirestoreError,
+  isOfflineFirestoreError,
+  OperationType,
+} from '../firebase';
 import { VocabularyWord } from '../types/story';
 
 export type ReaderTheme = 'night' | 'light' | 'sepia';
@@ -330,6 +337,9 @@ export const UserProgressProvider: React.FC<{ children: React.ReactNode }> = ({ 
           { merge: true }
         );
       } catch (err) {
+        if (isOfflineFirestoreError(err)) {
+          return;
+        }
         handleFirestoreError(err, OperationType.WRITE, path);
       }
     },
@@ -339,21 +349,38 @@ export const UserProgressProvider: React.FC<{ children: React.ReactNode }> = ({ 
   // Listen to Firebase Auth state & merge local + cloud profile on sign-in
   useEffect(() => {
     let unsubSavedWords: (() => void) | null = null;
+    let retryTimerId: number | null = null;
+    let onlineHandler: (() => void) | null = null;
+    let cancelled = false;
 
-    const unsubAuth = onAuthStateChanged(auth, async (currentUser) => {
-      setUser(currentUser);
-      setAuthReady(true);
-
-      if (unsubSavedWords) {
-        unsubSavedWords();
-        unsubSavedWords = null;
+    const cleanupRetry = () => {
+      if (retryTimerId !== null) {
+        window.clearTimeout(retryTimerId);
+        retryTimerId = null;
       }
+      if (onlineHandler) {
+        window.removeEventListener('online', onlineHandler);
+        onlineHandler = null;
+      }
+    };
 
-      if (!currentUser) return;
+    const syncCloudForUser = async (currentUser: User, attempt = 0): Promise<void> => {
+      if (cancelled || !currentUser.emailVerified) return;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        if (!onlineHandler) {
+          onlineHandler = () => {
+            cleanupRetry();
+            void syncCloudForUser(currentUser, 0);
+          };
+          window.addEventListener('online', onlineHandler);
+        }
+        return;
+      }
 
       const userPath = `users/${currentUser.uid}`;
       try {
         const snap = await getDoc(doc(db, 'users', currentUser.uid));
+        if (cancelled) return;
         const local = stateRef.current;
 
         if (snap.exists()) {
@@ -423,6 +450,7 @@ export const UserProgressProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
         const localWords = readLocalSnapshot().savedWords;
         for (const w of localWords) {
+          if (cancelled) return;
           const wordRef = doc(db, 'users', currentUser.uid, 'savedWords', w.wordId);
           const wordSnap = await getDoc(wordRef);
           if (!wordSnap.exists()) {
@@ -440,7 +468,12 @@ export const UserProgressProvider: React.FC<{ children: React.ReactNode }> = ({ 
           }
         }
 
+        if (cancelled) return;
         const savedWordsPath = `users/${currentUser.uid}/savedWords`;
+        if (unsubSavedWords) {
+          unsubSavedWords();
+          unsubSavedWords = null;
+        }
         unsubSavedWords = onSnapshot(
           collection(db, 'users', currentUser.uid, 'savedWords'),
           (snapshot) => {
@@ -462,18 +495,51 @@ export const UserProgressProvider: React.FC<{ children: React.ReactNode }> = ({ 
             setSavedWords(list);
           },
           (error) => {
+            if (isOfflineFirestoreError(error)) return;
             handleFirestoreError(error, OperationType.LIST, savedWordsPath);
           }
         );
       } catch (err) {
-        console.error('Cloud profile sync warning:', err);
+        if (cancelled) return;
+        if (isOfflineFirestoreError(err)) {
+          if (attempt < 2) {
+            retryTimerId = window.setTimeout(() => {
+              retryTimerId = null;
+              void syncCloudForUser(currentUser, attempt + 1);
+            }, 3000 * (attempt + 1));
+          } else if (!onlineHandler) {
+            onlineHandler = () => {
+              cleanupRetry();
+              void syncCloudForUser(currentUser, 0);
+            };
+            window.addEventListener('online', onlineHandler);
+          }
+          return;
+        }
         if (err instanceof Error && err.message.includes('Missing or insufficient permissions')) {
           handleFirestoreError(err, OperationType.GET, userPath);
         }
+        console.warn('Cloud profile sync skipped:', err);
       }
+    };
+
+    const unsubAuth = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      setAuthReady(true);
+
+      cleanupRetry();
+      if (unsubSavedWords) {
+        unsubSavedWords();
+        unsubSavedWords = null;
+      }
+
+      if (!currentUser || !currentUser.emailVerified) return;
+      void syncCloudForUser(currentUser, 0);
     });
 
     return () => {
+      cancelled = true;
+      cleanupRetry();
       unsubAuth();
       if (unsubSavedWords) unsubSavedWords();
     };
@@ -634,6 +700,7 @@ export const UserProgressProvider: React.FC<{ children: React.ReactNode }> = ({ 
         if (user && user.emailVerified) {
           const path = `users/${user.uid}/savedWords/${wordId}`;
           void deleteDoc(doc(db, 'users', user.uid, 'savedWords', wordId)).catch((err) => {
+            if (isOfflineFirestoreError(err)) return;
             handleFirestoreError(err, OperationType.DELETE, path);
           });
         }
@@ -669,6 +736,7 @@ export const UserProgressProvider: React.FC<{ children: React.ReactNode }> = ({ 
                 savedAt: serverTimestamp(),
               });
             } catch (err) {
+              if (isOfflineFirestoreError(err)) return;
               handleFirestoreError(err, OperationType.CREATE, path);
             }
           })();
@@ -680,6 +748,7 @@ export const UserProgressProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
   const setWordMastered = useCallback(
     (wordId: string, mastered: boolean) => {
+      const targetWord = savedWords.find((w) => w.wordId === wordId);
       setSavedWords((prev) =>
         prev.map((w) => (w.wordId === wordId ? { ...w, mastered } : w))
       );
@@ -688,19 +757,43 @@ export const UserProgressProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
       if (user && user.emailVerified) {
         const path = `users/${user.uid}/savedWords/${wordId}`;
-        void setDoc(
-          doc(db, 'users', user.uid, 'savedWords', wordId),
-          {
-            mastered,
-            savedAt: serverTimestamp(),
-          },
-          { merge: true }
-        ).catch((err) => {
-          handleFirestoreError(err, OperationType.UPDATE, path);
-        });
+        void (async () => {
+          try {
+            if (targetWord) {
+              await pushProfileToCloud(user, stateRef.current);
+              await setDoc(
+                doc(db, 'users', user.uid, 'savedWords', wordId),
+                {
+                  userId: user.uid,
+                  word: targetWord.word.slice(0, 64),
+                  phonetic: (targetWord.phonetic || '').slice(0, 80),
+                  sinhalaMeaning: targetWord.sinhalaMeaning.slice(0, 200),
+                  englishDefinition: (targetWord.example || targetWord.englishDefinition || '').slice(0, 300),
+                  partOfSpeech: (targetWord.partOfSpeech || 'word').slice(0, 30),
+                  storyId: (targetWord.storyId || '').slice(0, 80),
+                  mastered,
+                  savedAt: serverTimestamp(),
+                },
+                { merge: true }
+              );
+            } else {
+              await setDoc(
+                doc(db, 'users', user.uid, 'savedWords', wordId),
+                {
+                  mastered,
+                  savedAt: serverTimestamp(),
+                },
+                { merge: true }
+              );
+            }
+          } catch (err) {
+            if (isOfflineFirestoreError(err)) return;
+            handleFirestoreError(err, OperationType.UPDATE, path);
+          }
+        })();
       }
     },
-    [user, recordLearningActivity]
+    [savedWords, user, recordLearningActivity, pushProfileToCloud]
   );
 
   const toggleMasteredWord = useCallback(
@@ -760,6 +853,7 @@ export const UserProgressProvider: React.FC<{ children: React.ReactNode }> = ({ 
                 savedAt: serverTimestamp(),
               });
             } catch (err) {
+              if (isOfflineFirestoreError(err)) return;
               handleFirestoreError(err, OperationType.CREATE, path);
             }
           }
@@ -822,6 +916,7 @@ export const UserProgressProvider: React.FC<{ children: React.ReactNode }> = ({ 
         });
       }
     }).catch((err) => {
+      if (isOfflineFirestoreError(err)) return;
       try {
         handleFirestoreError(err, OperationType.WRITE, `analytics_daily/${today}`);
       } catch {
@@ -859,6 +954,7 @@ export const UserProgressProvider: React.FC<{ children: React.ReactNode }> = ({ 
         });
       }
     }).catch((err) => {
+      if (isOfflineFirestoreError(err)) return;
       try {
         handleFirestoreError(err, OperationType.WRITE, `analytics_stories/${cleanId}`);
       } catch {
@@ -867,41 +963,75 @@ export const UserProgressProvider: React.FC<{ children: React.ReactNode }> = ({ 
     });
   }, []);
 
+  const contextValue = useMemo<UserProgressContextValue>(
+    () => ({
+      user,
+      authReady,
+      authBusy,
+      authError,
+      completedStoryIds,
+      favoriteStoryIds,
+      quizScores,
+      gameBestScores,
+      streakCount,
+      lastReadDate,
+      readerTheme,
+      readerFontSize,
+      savedWords,
+      signInWithGoogle,
+      signOutUser,
+      markStoryComplete,
+      toggleFavoriteStory,
+      isStoryFavorited,
+      recordQuizScore,
+      updateGameBestScore,
+      recordLearningActivity,
+      setReaderTheme,
+      setReaderFontSize,
+      toggleSaveWord,
+      isWordSaved,
+      toggleMasteredWord,
+      setWordMastered,
+      addStarterWords,
+      recordDailyVisit,
+      recordStoryView,
+    }),
+    [
+      user,
+      authReady,
+      authBusy,
+      authError,
+      completedStoryIds,
+      favoriteStoryIds,
+      quizScores,
+      gameBestScores,
+      streakCount,
+      lastReadDate,
+      readerTheme,
+      readerFontSize,
+      savedWords,
+      signInWithGoogle,
+      signOutUser,
+      markStoryComplete,
+      toggleFavoriteStory,
+      isStoryFavorited,
+      recordQuizScore,
+      updateGameBestScore,
+      recordLearningActivity,
+      setReaderTheme,
+      setReaderFontSize,
+      toggleSaveWord,
+      isWordSaved,
+      toggleMasteredWord,
+      setWordMastered,
+      addStarterWords,
+      recordDailyVisit,
+      recordStoryView,
+    ]
+  );
+
   return (
-    <UserProgressContext.Provider
-      value={{
-        user,
-        authReady,
-        authBusy,
-        authError,
-        completedStoryIds,
-        favoriteStoryIds,
-        quizScores,
-        gameBestScores,
-        streakCount,
-        lastReadDate,
-        readerTheme,
-        readerFontSize,
-        savedWords,
-        signInWithGoogle,
-        signOutUser,
-        markStoryComplete,
-        toggleFavoriteStory,
-        isStoryFavorited,
-        recordQuizScore,
-        updateGameBestScore,
-        recordLearningActivity,
-        setReaderTheme,
-        setReaderFontSize,
-        toggleSaveWord,
-        isWordSaved,
-        toggleMasteredWord,
-        setWordMastered,
-        addStarterWords,
-        recordDailyVisit,
-        recordStoryView,
-      }}
-    >
+    <UserProgressContext.Provider value={contextValue}>
       {children}
     </UserProgressContext.Provider>
   );

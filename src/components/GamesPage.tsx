@@ -1,13 +1,26 @@
-import React, { useState } from 'react';
+import React, { useState, Suspense, lazy } from 'react';
 import { Story, VocabularyWord } from '../types/story';
 import { extractStorySentences, getStoryVocabWords } from '../utils/storyHelpers';
-import { WordMatchGame } from './games/WordMatchGame';
-import { WordScrambleGame } from './games/WordScrambleGame';
-import { StoryFillBlankGame } from './games/StoryFillBlankGame';
-import { SpeedSpellGame } from './games/SpeedSpellGame';
-import { MeaningDetectiveGame } from './games/MeaningDetectiveGame';
-import { QuizModal } from './QuizModal';
 import { soundEffects } from '../utils/audio';
+
+const WordMatchGame = lazy(() =>
+  import('./games/WordMatchGame').then((m) => ({ default: m.WordMatchGame }))
+);
+const WordScrambleGame = lazy(() =>
+  import('./games/WordScrambleGame').then((m) => ({ default: m.WordScrambleGame }))
+);
+const StoryFillBlankGame = lazy(() =>
+  import('./games/StoryFillBlankGame').then((m) => ({ default: m.StoryFillBlankGame }))
+);
+const SpeedSpellGame = lazy(() =>
+  import('./games/SpeedSpellGame').then((m) => ({ default: m.SpeedSpellGame }))
+);
+const MeaningDetectiveGame = lazy(() =>
+  import('./games/MeaningDetectiveGame').then((m) => ({ default: m.MeaningDetectiveGame }))
+);
+const QuizModal = lazy(() =>
+  import('./QuizModal').then((m) => ({ default: m.QuizModal }))
+);
 import { ActiveGameId } from '../utils/router';
 import { useUserProgress } from '../context/UserProgressContext';
 import {
@@ -26,6 +39,7 @@ import {
   Award,
   FolderOpen,
   Sparkles,
+  BookOpen,
 } from 'lucide-react';
 
 interface GamesPageProps {
@@ -195,90 +209,88 @@ export const GamesPage: React.FC<GamesPageProps> = ({
   ];
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-3.5 sm:px-6 py-6 sm:py-10 overflow-x-hidden">
-      {/* Hero Header */}
-      <div className="text-center mb-8">
-        <div className="max-w-2xl mx-auto">
-          <div className="flex items-center justify-center gap-2 text-xs font-medium tracking-wide text-[#8CA8FF] mb-2">
-            <span>Quizzes &amp; Vocabulary Games</span>
-            <span aria-hidden="true">·</span>
-            <span lang="si" className="font-sinhala">
-              පුහුණුව
-            </span>
-          </div>
-
-          <h1 className="text-2xl sm:text-5xl font-serif font-bold tracking-tight [text-wrap:balance]">
-            <span className="text-[#FFFFFF]">Practice · </span>
-            <span lang="si" className="text-indigo-gradient font-sinhala">
-              පුහුණුව
-            </span>
-          </h1>
-
-          <p lang="si" className="mt-3 text-[#CBD5E1] text-xs sm:text-base font-sinhala leading-relaxed tracking-[0.01em]">
-            කතා ප්‍රශ්නාවලි සහ ඉංග්‍රීසි වචන ක්‍රීඩා මඟින් ඔබේ දැනුම පරීක්ෂා කරගන්න.
-          </p>
-        </div>
-
-        {/* Story Filter Strip (Scrollable on Mobile) */}
-        {stories.length > 0 && (
-          <>
-            <div className="mt-6 w-full overflow-x-auto no-scrollbar pb-1">
-              <div className="inline-flex sm:flex-wrap items-center justify-start sm:justify-center gap-1.5 p-1.5 bg-[rgba(13,20,41,0.92)] rounded-xl border border-[rgba(165,180,252,0.18)] shadow-[0_12px_32px_rgba(0,0,0,0.45)] min-w-max sm:min-w-0">
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundEffects.playClick();
-                    setSelectedStoryId('all');
-                  }}
-                  className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 min-h-[38px] ${
-                    selectedStoryId === 'all'
-                      ? 'bg-indigo-tab text-[#FFFFFF]'
-                      : 'text-[#CBD5E1] hover:text-[#FFFFFF] hover:bg-[rgba(255,255,255,0.06)]'
-                  }`}
-                >
-                  <Layers className="w-3.5 h-3.5" />
-                  <span>All Stories ({stories.length})</span>
-                </button>
-
-                {stories.map((s) => {
-                  const isSelected = selectedStoryId === s.id;
-                  return (
-                    <button
-                      key={s.id}
-                      type="button"
-                      onClick={() => {
-                        soundEffects.playClick();
-                        setSelectedStoryId(s.id);
-                      }}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0 min-h-[38px] ${
-                        isSelected
-                          ? 'bg-indigo-tab text-[#FFFFFF]'
-                          : 'text-[#CBD5E1] hover:text-[#FFFFFF] hover:bg-[rgba(255,255,255,0.06)]'
-                      }`}
-                    >
-                      {s.coverImage && (
-                        <img
-                          src={s.coverImage}
-                          alt={s.title}
-                          referrerPolicy="no-referrer"
-                          className="w-5 h-5 rounded-md object-cover border border-[rgba(255,255,255,0.22)] shrink-0"
-                        />
-                      )}
-                      <span className="truncate max-w-[155px]">{s.title}</span>
-                    </button>
-                  );
-                })}
-              </div>
+    <div className="w-full max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-9 overflow-x-hidden">
+      {/* Editorial Practice Header */}
+      <div className="mb-8 space-y-5">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-[rgba(148,163,184,0.14)]">
+          <div className="max-w-2xl">
+            <div className="text-xs font-medium tracking-wide text-[#93B4FF] mb-1.5">
+              Quizzes &amp; Vocabulary Games
             </div>
 
-            <div className="mt-3.5 flex items-center justify-center gap-2 text-xs text-[#94A3B8] tabular-nums">
-              <span>{storyLabel}</span>
+            <h1 className="text-2xl sm:text-4xl lg:text-[44px] font-serif font-semibold leading-[1.16] tracking-[-0.015em] [text-wrap:balance]">
+              <span className="text-[#F3F6FC]">StoryGlow · </span>
+              <span className="text-indigo-gradient">Practice</span>
+            </h1>
+
+            <p className="mt-3 text-[#CBD5E5] text-sm sm:text-base leading-[1.7]">
+              Test your reading comprehension and vocabulary with interactive quizzes and word games.
+            </p>
+          </div>
+
+          {stories.length > 0 && (
+            <div className="flex items-center gap-2 text-xs text-[#9FB0CA] tabular-nums shrink-0">
+              <span className="font-semibold text-[#F3F6FC]">{storyLabel}</span>
               <span aria-hidden="true">·</span>
               <span>{activeVocabPool.length} Words</span>
               <span aria-hidden="true">·</span>
               <span>{sentenceCount} Sentences</span>
             </div>
-          </>
+          )}
+        </div>
+
+        {/* Story Filter Strip (Full-Width Single Line on Desktop, Scrollable on Mobile) */}
+        {stories.length > 0 && (
+          <div className="w-full overflow-x-auto no-scrollbar pb-1">
+            <div className="flex items-center justify-start lg:justify-between gap-1.5 p-1.5 bg-[rgba(13,20,40,0.86)] rounded-2xl border border-[rgba(148,163,184,0.16)] shadow-[0_10px_28px_rgba(0,0,0,0.3)] min-w-max lg:min-w-0">
+              <button
+                type="button"
+                onClick={() => {
+                  soundEffects.playClick();
+                  setSelectedStoryId('all');
+                }}
+                className={`px-3.5 py-2 rounded-xl text-[13px] sm:text-sm font-medium tracking-[0.005em] transition-all cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0 min-h-[40px] border ${
+                  selectedStoryId === 'all'
+                    ? 'bg-[#223266] text-[#F3F6FC] border-[rgba(147,180,255,0.45)] font-semibold'
+                    : 'border-transparent text-[#C7D3E6] hover:text-[#F3F6FC] hover:bg-[rgba(255,255,255,0.05)]'
+                }`}
+              >
+                <Layers className="w-3.5 h-3.5 text-[#93B4FF]" />
+                <span>
+                  All Stories{' '}
+                  <span className="text-[#9FB0CA] font-normal tabular-nums">
+                    ({stories.length})
+                  </span>
+                </span>
+              </button>
+
+              {stories.map((s) => {
+                const isSelected = selectedStoryId === s.id;
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => {
+                      soundEffects.playClick();
+                      setSelectedStoryId(s.id);
+                    }}
+                    className={`px-3.5 py-2 rounded-xl text-[13px] sm:text-sm font-medium tracking-[0.005em] transition-all cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0 min-h-[40px] border ${
+                      isSelected
+                        ? 'bg-[#223266] text-[#F3F6FC] border-[rgba(147,180,255,0.45)] font-semibold'
+                        : 'border-transparent text-[#C7D3E6] hover:text-[#F3F6FC] hover:bg-[rgba(255,255,255,0.05)]'
+                    }`}
+                  >
+                    <BookOpen
+                      className={`w-3.5 h-3.5 shrink-0 ${
+                        isSelected ? 'text-[#C7D2FE]' : 'text-[#93B4FF]'
+                      }`}
+                    />
+                    <span className="truncate max-w-[200px]">{s.title}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         )}
       </div>
 
@@ -290,11 +302,8 @@ export const GamesPage: React.FC<GamesPageProps> = ({
             <div className="flex flex-wrap items-center justify-between border-b border-[rgba(165,180,252,0.14)] pb-3 mb-5 gap-3">
               <div className="flex items-center gap-2">
                 <Award className="w-4 h-4 text-[#FCD34D]" />
-                <h2 className="text-sm font-semibold text-[#E2E8F0] tracking-[0.01em]">
-                  Story Comprehension Quizzes ·{' '}
-                  <span lang="si" className="font-sinhala">
-                    කතා ප්‍රශ්නාවලි
-                  </span>
+                <h2 className="text-sm font-semibold text-[#E2E8F0]">
+                  Story Comprehension Quizzes
                 </h2>
               </div>
               <div className="flex items-center gap-3">
@@ -323,7 +332,7 @@ export const GamesPage: React.FC<GamesPageProps> = ({
                   className="inline-flex items-center gap-1.5 text-xs text-[#8CA8FF] hover:text-[#B4C8FF] cursor-pointer whitespace-nowrap"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
-                  <span>Home / මුල් පිටුව</span>
+                  <span>Home</span>
                 </button>
               </div>
             </div>
@@ -334,13 +343,10 @@ export const GamesPage: React.FC<GamesPageProps> = ({
                   <Award className="w-5 h-5" />
                 </div>
                 <p className="text-sm font-bold text-[#FFFFFF]">
-                  <span lang="si" className="font-sinhala">
-                    කතා ඉක්මනින් එනවා
-                  </span>{' '}
-                  · Stories coming soon
+                  Stories coming soon
                 </p>
-                <p lang="si" className="mt-1.5 text-xs font-sinhala text-[#94A3B8] max-w-md mx-auto">
-                  නව කතා පුස්තකාලයට එක් කළ විගස සෑම කතාවකම ප්‍රශ්නාවලි මෙහි දිස්වේ.
+                <p className="mt-1.5 text-xs text-[#94A3B8] max-w-md mx-auto">
+                  Story comprehension quizzes will appear here as soon as stories are added.
                 </p>
               </div>
             ) : (
@@ -364,10 +370,10 @@ export const GamesPage: React.FC<GamesPageProps> = ({
                             <span className="text-[#6EE7B7] font-bold">Best: {bestPct}%</span>
                           )}
                         </div>
-                        <h3 className="text-base font-serif font-bold text-[#FFFFFF] group-hover:text-[#9CB8FF]">
+                        <h3 className="text-[17px] font-serif font-semibold text-[#F3F6FC] group-hover:text-[#A9C2FF] leading-[1.35]">
                           {story.title}
                         </h3>
-                        <p lang="si" className="text-xs font-sinhala text-[#CBD5E1] mt-1">
+                        <p lang="si" className="text-[13px] font-sinhala text-[#CBD5E5] mt-1 leading-[1.68]">
                           {story.titleSi}
                         </p>
                       </div>
@@ -391,10 +397,7 @@ export const GamesPage: React.FC<GamesPageProps> = ({
               <div className="flex items-center gap-2">
                 <Gamepad2 className="w-4 h-4 text-[#8CA8FF]" />
                 <h2 className="text-sm font-semibold text-[#E2E8F0] tracking-[0.01em]">
-                  01 – 05 · Vocabulary Word Games ·{' '}
-                  <span lang="si" className="font-sinhala">
-                    වචන ක්‍රීඩා
-                  </span>
+                  01 – 05 · Vocabulary Word Games
                 </h2>
               </div>
               <span className="text-xs text-[#94A3B8] tabular-nums">
@@ -408,13 +411,10 @@ export const GamesPage: React.FC<GamesPageProps> = ({
                   <FolderOpen className="w-5 h-5" />
                 </div>
                 <p className="text-sm font-bold text-[#FFFFFF]">
-                  <span lang="si" className="font-sinhala">
-                    වචන ක්‍රීඩා සඳහා කතා ඉක්මනින් එනවා
-                  </span>{' '}
-                  · Stories coming soon
+                  Stories coming soon
                 </p>
-                <p lang="si" className="mt-1.5 text-xs font-sinhala text-[#94A3B8] max-w-md mx-auto leading-relaxed">
-                  වචන ක්‍රීඩා ස්වයංක්‍රීයව කතා වල වචන භාවිතා කරයි. අවම වශයෙන් වචන 4ක් සහිත කතා එක් කළ පසු මෙම ක්‍රීඩා 5ම සෙල්ලම් කළ හැක.
+                <p className="mt-1.5 text-xs text-[#94A3B8] max-w-md mx-auto leading-relaxed">
+                  Vocabulary games use words from stories. These 5 games unlock once stories with at least 4 vocabulary words are available.
                 </p>
               </div>
             )}
@@ -445,14 +445,14 @@ export const GamesPage: React.FC<GamesPageProps> = ({
                         </div>
                       </div>
 
-                      <h3 className="text-lg font-serif font-bold text-[#FFFFFF] group-hover:text-[#9CB8FF] transition-colors">
+                      <h3 className="text-[18px] font-serif font-semibold text-[#F3F6FC] group-hover:text-[#A9C2FF] transition-colors leading-[1.35]">
                         {g.titleEn}
                       </h3>
-                      <p className="text-xs font-medium text-[#9CB8FF] mt-0.5">
+                      <p className="text-xs font-medium text-[#A3BDFF] mt-0.5">
                         {g.subtitleEn}
                       </p>
 
-                      <p className="text-xs text-[#94A3B8] mt-2.5 leading-relaxed">
+                      <p className="text-[13px] text-[#9FB0CA] mt-2.5 leading-[1.65]">
                         {g.descEn}
                       </p>
                     </div>
@@ -545,24 +545,27 @@ export const GamesPage: React.FC<GamesPageProps> = ({
                 <FolderOpen className="w-6 h-6" />
               </div>
               <h2 className="text-lg font-bold text-[#FFFFFF]">
-                <span lang="si" className="font-sinhala">
-                  කතා ඉක්මනින් එනවා
-                </span>{' '}
-                · Stories coming soon
+                Stories coming soon
               </h2>
-              <p lang="si" className="mt-2 text-xs sm:text-sm font-sinhala text-[#94A3B8] max-w-md mx-auto">
-                මෙම ක්‍රීඩාව ක්‍රියාත්මක වීමට කතා වල අවම වශයෙන් ඉංග්‍රීසි වචන 4ක් තිබිය යුතුය.
+              <p className="mt-2 text-xs sm:text-sm text-[#94A3B8] max-w-md mx-auto">
+                This game requires at least 4 English vocabulary words from stories.
               </p>
               <button
                 type="button"
                 onClick={() => selectGame(null)}
                 className="mt-5 px-5 py-2.5 rounded-full bg-indigo-cta text-[#FFFFFF] text-xs font-bold cursor-pointer"
               >
-                Back to Practice · පුහුණුව වෙත
+                Back to Practice
               </button>
             </div>
           ) : (
-            <>
+            <Suspense
+              fallback={
+                <div className="bg-[rgba(15,23,46,0.92)] rounded-3xl border border-[rgba(165,180,252,0.18)] p-10 text-center text-xs text-[#CBD5E1]">
+                  Loading practice activity...
+                </div>
+              }
+            >
               {activeGame === 'match' && (
                 <WordMatchGame
                   vocabPool={activeVocabPool}
@@ -603,18 +606,20 @@ export const GamesPage: React.FC<GamesPageProps> = ({
                   onSaveBestScore={(s) => updateBestScore('detective', s)}
                 />
               )}
-            </>
+            </Suspense>
           )}
         </section>
       )}
 
       {/* Story Quiz Modal launched directly from Practice */}
       {activeQuizStory && (
-        <QuizModal
-          isOpen={!!activeQuizStory}
-          onClose={() => setActiveQuizStory(null)}
-          story={activeQuizStory}
-        />
+        <Suspense fallback={null}>
+          <QuizModal
+            isOpen={!!activeQuizStory}
+            onClose={() => setActiveQuizStory(null)}
+            story={activeQuizStory}
+          />
+        </Suspense>
       )}
     </div>
   );

@@ -97,7 +97,7 @@ export const WordbookPage: React.FC<WordbookPageProps> = ({
   };
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-3.5 sm:px-6 py-6 sm:py-10 overflow-x-hidden">
+    <div className="w-full max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-9 overflow-x-hidden">
       {/* Top Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2.5 mb-5">
         <button
@@ -109,7 +109,7 @@ export const WordbookPage: React.FC<WordbookPageProps> = ({
           className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[rgba(17,25,51,0.92)] hover:bg-[#172245] text-[#E2E8F0] border border-[rgba(165,180,252,0.22)] text-xs font-semibold transition-colors cursor-pointer min-h-[40px]"
         >
           <ArrowLeft className="w-4 h-4 text-[#8CA8FF]" />
-          <span>Home / <span lang="si" className="font-sinhala">මුල් පිටුව</span></span>
+          <span>Home</span>
         </button>
 
         {!user && (
@@ -135,14 +135,11 @@ export const WordbookPage: React.FC<WordbookPageProps> = ({
               <Star className="w-3.5 h-3.5 fill-[#FBBF24] text-[#FBBF24]" />
               <span>Personal Vocabulary Notebook</span>
             </div>
-            <h1 className="text-2xl sm:text-4xl font-serif font-bold text-[#FFFFFF]">
-              My Words ·{' '}
-              <span lang="si" className="font-sinhala text-indigo-gradient">
-                මගේ වචන
-              </span>
+            <h1 className="text-2xl sm:text-4xl font-serif font-semibold text-[#F3F6FC] leading-[1.2]">
+              My Words
             </h1>
-            <p lang="si" className="mt-1.5 text-xs sm:text-sm font-sinhala text-[#CBD5E1] leading-relaxed">
-              කතා කියවන විට Save කළ වචන සහ ඒවායේ සිංහල තේරුම් මෙහිදී Flashcards මඟින් පුහුණු වන්න.
+            <p className="mt-2 text-xs sm:text-sm text-[#CBD5E5] leading-[1.7]">
+              Review words you saved while reading stories with Sinhala meanings and flashcards.
             </p>
           </div>
 
@@ -236,8 +233,8 @@ export const WordbookPage: React.FC<WordbookPageProps> = ({
           <h2 className="text-xl font-serif font-bold text-[#FFFFFF]">
             No Saved Words Yet
           </h2>
-          <p lang="si" className="mt-2 text-xs sm:text-sm font-sinhala text-[#CBD5E1] max-w-md mx-auto leading-relaxed">
-            කතාවක් කියවන විට වචනයක් මත ක්ලික් කර <strong>Save to My Words</strong> බොත්තම ඔබන්න. ඔබ Save කළ සියලු වචන Flashcards ලෙස මෙහිදී පුහුණු විය හැක.
+          <p className="mt-2 text-xs sm:text-sm text-[#CBD5E1] max-w-md mx-auto leading-relaxed">
+            Click any underlined word while reading a story and tap <strong>Save to My Words</strong>. Saved words appear here for flashcard review.
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             {STORIES.length > 0 && (
@@ -256,7 +253,7 @@ export const WordbookPage: React.FC<WordbookPageProps> = ({
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#182242] hover:bg-[#1F2D57] text-[#E2E8F0] border border-[rgba(165,180,252,0.22)] text-xs font-semibold cursor-pointer min-h-[44px]"
             >
               <BookOpen className="w-4 h-4 text-[#8CA8FF]" />
-              <span>Browse Library · කතා පුස්තකාලයට</span>
+              <span>Browse Library</span>
             </button>
           </div>
         </div>
@@ -269,7 +266,7 @@ export const WordbookPage: React.FC<WordbookPageProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search your saved words or සිංහල තේරුම්..."
+              placeholder="Search saved words or Sinhala meanings..."
               className="w-full pl-11 pr-4 py-3 text-sm rounded-2xl bg-[rgba(15,23,46,0.92)] border border-[rgba(165,180,252,0.2)] text-[#FFFFFF] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[rgba(91,108,255,0.5)] min-h-[46px]"
             />
           </div>
@@ -279,7 +276,7 @@ export const WordbookPage: React.FC<WordbookPageProps> = ({
               No saved words match this filter.
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
               {filteredWords.map((item) => {
                 const storyInfo = getStoryInfo(item.storyId);
                 const exampleText = item.example || item.englishDefinition;
@@ -297,11 +294,11 @@ export const WordbookPage: React.FC<WordbookPageProps> = ({
                       <div className="flex items-start justify-between gap-2 mb-2">
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="text-lg font-serif font-bold text-[#FFFFFF]">
+                            <h3 className="text-lg font-serif font-semibold text-[#F3F6FC]">
                               {item.word}
                             </h3>
                             {item.phonetic && (
-                              <span className="text-xs font-mono text-[#94A3B8]">
+                              <span className="text-xs font-mono text-[#9FB0CA]">
                                 {item.phonetic}
                               </span>
                             )}
@@ -345,11 +342,11 @@ export const WordbookPage: React.FC<WordbookPageProps> = ({
                         </div>
                       </div>
 
-                      <p lang="si" className="text-sm font-sinhala font-bold text-[#9CB8FF] mb-1.5">
+                      <p lang="si" className="text-[14.5px] font-sinhala font-medium text-[#A9C2FF] mb-1.5 leading-[1.7]">
                         {item.sinhalaMeaning}
                       </p>
                       {exampleText && (
-                        <p className="text-xs text-[#CBD5E1] leading-relaxed italic">
+                        <p className="text-[13px] font-serif text-[#CBD5E5] leading-relaxed italic">
                           &ldquo;{exampleText}&rdquo;
                         </p>
                       )}
@@ -429,11 +426,11 @@ export const WordbookPage: React.FC<WordbookPageProps> = ({
                     <span className="text-xs font-medium text-[#94A3B8] mb-2">
                       English Word · Tap card to flip
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#FFFFFF] mb-1">
+                    <h2 className="text-2xl sm:text-3xl font-serif font-semibold text-[#F3F6FC] mb-1">
                       {activeCard.word}
                     </h2>
                     {activeCard.phonetic && (
-                      <p className="text-xs font-mono text-[#94A3B8] mb-3">
+                      <p className="text-xs font-mono text-[#9FB0CA] mb-3">
                         {activeCard.phonetic}
                       </p>
                     )}
@@ -444,7 +441,7 @@ export const WordbookPage: React.FC<WordbookPageProps> = ({
                         soundEffects.playWordTap();
                         speechNarrator.speakWord(activeCard.word);
                       }}
-                      className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1D2B57] hover:bg-[#263870] text-[#9CB8FF] text-xs font-semibold transition-colors cursor-pointer min-h-[40px]"
+                      className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1D2B57] hover:bg-[#263870] text-[#A9C2FF] text-xs font-semibold transition-colors cursor-pointer min-h-[40px]"
                     >
                       <Volume2 className="w-4 h-4" />
                       <span>Pronounce</span>
@@ -453,14 +450,14 @@ export const WordbookPage: React.FC<WordbookPageProps> = ({
 
                   {/* Back Side (Sinhala Meaning + Example + Story) */}
                   <div className="absolute inset-0 backface-hidden rotate-y-180 rounded-3xl p-5 sm:p-6 bg-[#162244] border border-[rgba(52,211,153,0.55)] shadow-[0_14px_40px_rgba(0,0,0,0.45)] flex flex-col items-center justify-center text-center">
-                    <span lang="si" className="text-xs font-medium text-[#6EE7B7] mb-2">
-                      සිංහල තේරුම · Meaning
+                    <span className="text-xs font-medium text-[#6EE7B7] mb-2">
+                      Sinhala Meaning
                     </span>
-                    <h3 lang="si" className="text-xl sm:text-2xl font-bold text-[#FFFFFF] font-sinhala mb-2">
+                    <h3 lang="si" className="text-xl sm:text-2xl font-semibold text-[#F3F6FC] font-sinhala mb-2 leading-[1.6]">
                       {activeCard.sinhalaMeaning}
                     </h3>
                     {(activeCard.example || activeCard.englishDefinition) && (
-                      <p className="text-xs sm:text-sm text-[#CBD5E1] max-w-xs leading-relaxed italic">
+                      <p className="text-xs sm:text-sm font-serif text-[#CBD5E5] max-w-xs leading-relaxed italic">
                         &ldquo;{activeCard.example || activeCard.englishDefinition}&rdquo;
                       </p>
                     )}
@@ -486,9 +483,6 @@ export const WordbookPage: React.FC<WordbookPageProps> = ({
                 >
                   <RefreshCw className="w-4 h-4" />
                   <span>Review again</span>
-                  <span lang="si" className="font-sinhala opacity-90">
-                    · නැවත
-                  </span>
                 </button>
 
                 <button
@@ -501,10 +495,7 @@ export const WordbookPage: React.FC<WordbookPageProps> = ({
                   className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-indigo-cta text-[#FFFFFF] font-bold text-xs cursor-pointer transition-all min-h-[44px]"
                 >
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>I know it</span>
-                  <span lang="si" className="font-sinhala opacity-95">
-                    · දන්නවා ✔
-                  </span>
+                  <span>I know it ✔</span>
                 </button>
               </div>
 

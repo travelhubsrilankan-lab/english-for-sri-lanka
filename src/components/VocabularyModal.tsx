@@ -60,13 +60,10 @@ export const VocabularyModal: React.FC<VocabularyModalProps> = ({
               <BookMarked className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-sm sm:text-base font-serif font-bold text-[#FFFFFF] truncate">
-                <span lang="si" className="font-sinhala">
-                  වචන කෝෂය
-                </span>{' '}
-                · Story Vocabulary
+              <h2 className="text-sm sm:text-base font-serif font-semibold text-[#F3F6FC] truncate">
+                Story Vocabulary
               </h2>
-              <p className="text-xs text-[#94A3B8] truncate">
+              <p className="text-xs text-[#9FB0CA] truncate">
                 Key English words with Sinhala meanings and example sentences
               </p>
             </div>
@@ -147,7 +144,7 @@ export const VocabularyModal: React.FC<VocabularyModalProps> = ({
               <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
               <input
                 type="text"
-                placeholder="Search words, examples, or සිංහල තේරුම්..."
+                placeholder="Search words, examples, or Sinhala meanings..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-9 pr-4 py-2.5 text-xs rounded-xl bg-[#0B1124] border border-[rgba(165,180,252,0.2)] text-[#FFFFFF] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[rgba(91,108,255,0.5)]"
@@ -166,11 +163,11 @@ export const VocabularyModal: React.FC<VocabularyModalProps> = ({
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-1.5">
                         <div className="flex items-center gap-2 min-w-0">
-                          <h4 className="text-sm font-bold text-[#FFFFFF] truncate">
+                          <h4 className="text-[15px] font-serif font-semibold text-[#F3F6FC] truncate">
                             {vocab.word}
                           </h4>
                           {vocab.phonetic && (
-                            <span className="text-xs text-[#94A3B8] font-mono">
+                            <span className="text-xs text-[#9FB0CA] font-mono">
                               {vocab.phonetic}
                             </span>
                           )}
@@ -185,7 +182,7 @@ export const VocabularyModal: React.FC<VocabularyModalProps> = ({
                             className={`inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${
                               isWordSaved(vocab.word)
                                 ? 'bg-[rgba(251,191,36,0.16)] text-[#FCD34D]'
-                                : 'text-[#94A3B8] hover:text-[#FBBF24] hover:bg-[#1E2C54]'
+                                : 'text-[#9FB0CA] hover:text-[#FBBF24] hover:bg-[#1E2C54]'
                             }`}
                             title={
                               isWordSaved(vocab.word) ? 'Saved in My Words' : 'Save to My Words'
@@ -201,7 +198,7 @@ export const VocabularyModal: React.FC<VocabularyModalProps> = ({
                           <button
                             type="button"
                             onClick={() => handleSpeak(vocab.word)}
-                            className="p-1.5 rounded-lg text-[#9CB8FF] hover:bg-[#1E2C54] transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg text-[#A9C2FF] hover:bg-[#1E2C54] transition-colors cursor-pointer"
                             title="Listen to pronunciation"
                           >
                             <Volume2 className="w-4 h-4" />
@@ -209,12 +206,12 @@ export const VocabularyModal: React.FC<VocabularyModalProps> = ({
                         </div>
                       </div>
 
-                      <p lang="si" className="text-xs font-semibold text-[#9CB8FF] font-sinhala mb-1">
+                      <p lang="si" className="text-[13.5px] font-medium text-[#A9C2FF] font-sinhala mb-1.5 leading-[1.68]">
                         {vocab.sinhalaMeaning}
                       </p>
 
                       {vocab.example && (
-                        <p className="text-xs text-[#CBD5E1] leading-relaxed italic">
+                        <p className="text-[12.5px] font-serif text-[#CBD5E5] leading-relaxed italic">
                           &ldquo;{vocab.example}&rdquo;
                         </p>
                       )}
@@ -241,11 +238,11 @@ export const VocabularyModal: React.FC<VocabularyModalProps> = ({
                       <span className="text-xs font-medium text-[#94A3B8] mb-2">
                         English Word · Click to flip
                       </span>
-                      <h3 className="text-2xl font-serif font-bold text-[#FFFFFF] mb-1">
+                      <h3 className="text-2xl font-serif font-semibold text-[#F3F6FC] mb-1">
                         {currentFlashcard.word}
                       </h3>
                       {currentFlashcard.phonetic && (
-                        <p className="text-xs font-mono text-[#94A3B8] mb-4">
+                        <p className="text-xs font-mono text-[#9FB0CA] mb-4">
                           {currentFlashcard.phonetic}
                         </p>
                       )}
@@ -256,7 +253,7 @@ export const VocabularyModal: React.FC<VocabularyModalProps> = ({
                             e.stopPropagation();
                             handleSpeak(currentFlashcard.word);
                           }}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#1D2B57] text-[#9CB8FF] text-xs font-semibold hover:bg-[#25366C] transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#1D2B57] text-[#A9C2FF] text-xs font-semibold hover:bg-[#25366C] transition-colors cursor-pointer"
                         >
                           <Volume2 className="w-3.5 h-3.5" />
                           <span>Pronounce</span>
@@ -271,7 +268,7 @@ export const VocabularyModal: React.FC<VocabularyModalProps> = ({
                           className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                             isWordSaved(currentFlashcard.word)
                               ? 'bg-[rgba(251,191,36,0.2)] text-[#FCD34D] border border-[rgba(251,191,36,0.45)]'
-                              : 'bg-[#1D2B57] text-[#CBD5E1] hover:text-[#FFFFFF]'
+                              : 'bg-[#1D2B57] text-[#CBD5E1] hover:text-[#F8FAFC]'
                           }`}
                         >
                           <Star
@@ -287,14 +284,14 @@ export const VocabularyModal: React.FC<VocabularyModalProps> = ({
                     </>
                   ) : (
                     <>
-                      <span lang="si" className="text-xs font-medium text-[#8CA8FF] mb-2">
-                        සිංහල තේරුම · Meaning
+                      <span className="text-xs font-medium text-[#8CA8FF] mb-2">
+                        Sinhala Meaning
                       </span>
-                      <h3 lang="si" className="text-xl font-bold text-[#FFFFFF] font-sinhala mb-2">
+                      <h3 lang="si" className="text-xl font-semibold text-[#F3F6FC] font-sinhala mb-2 leading-[1.6]">
                         {currentFlashcard.sinhalaMeaning}
                       </h3>
                       {currentFlashcard.example && (
-                        <p className="text-xs text-[#CBD5E1] max-w-xs leading-relaxed italic">
+                        <p className="text-xs font-serif text-[#CBD5E5] max-w-xs leading-relaxed italic">
                           &ldquo;{currentFlashcard.example}&rdquo;
                         </p>
                       )}

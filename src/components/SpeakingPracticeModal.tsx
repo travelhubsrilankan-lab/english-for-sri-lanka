@@ -168,12 +168,12 @@ export const SpeakingPracticeModal: React.FC<SpeakingPracticeModalProps> = ({
         setIsListening(false);
         if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
           setErrorMessage(
-            'මයික්‍රෆෝනය සඳහා අවසර නොලැබුණි. කරුණාකර Browser Microphone permission ලබාදී නැවත උත්සාහ කරන්න.'
+            'Microphone permission denied. Please allow microphone access in your browser settings and try again.'
           );
         } else if (event.error === 'no-speech') {
-          setErrorMessage('හඬ හඳුනාගැනීමට නොහැකි විය. මයික්‍රෆෝනයට ළං වී පැහැදිලිව කියවන්න.');
+          setErrorMessage('No speech detected. Please speak clearly closer to your microphone.');
         } else if (event.error !== 'aborted') {
-          setErrorMessage('කථන පරීක්ෂාවේ දෝෂයක් ඇතිවිය. කරුණාකර නැවත උත්සාහ කරන්න.');
+          setErrorMessage('Speech check failed. Please try again.');
         }
       };
 
@@ -187,7 +187,7 @@ export const SpeakingPracticeModal: React.FC<SpeakingPracticeModalProps> = ({
       recognition.start();
     } catch {
       setIsListening(false);
-      setErrorMessage('මයික්‍රෆෝනය ආරම්භ කිරීමට නොහැකි විය.');
+      setErrorMessage('Could not start the microphone.');
     }
   };
 
@@ -223,11 +223,11 @@ export const SpeakingPracticeModal: React.FC<SpeakingPracticeModalProps> = ({
               <Mic className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-base font-serif font-bold text-[#FFFFFF]">
-                Voice Speaking Practice · කථන පුහුණුව
+              <h2 className="text-base font-serif font-semibold text-[#F3F6FC]">
+                Voice Speaking Practice
               </h2>
-              <p className="text-xs text-[#94A3B8] font-sinhala">
-                වාක්‍යය අසා මයික්‍රෆෝනයෙන් පැහැදිලිව කියවන්න
+              <p className="text-xs text-[#9FB0CA]">
+                Listen to the sentence and read it aloud clearly
               </p>
             </div>
           </div>
@@ -262,7 +262,7 @@ export const SpeakingPracticeModal: React.FC<SpeakingPracticeModalProps> = ({
               </button>
             </div>
 
-            <p className="text-lg sm:text-xl font-serif leading-relaxed">
+            <p className="text-lg sm:text-[21px] story-prose leading-[1.8]">
               {targetWords.map((word, idx) => {
                 const clean = normalizeToken(word);
                 const isMatched = spokenText.trim().length > 0 && clean && spokenNormalizedSet.has(clean);
@@ -273,10 +273,10 @@ export const SpeakingPracticeModal: React.FC<SpeakingPracticeModalProps> = ({
                     key={`${word}-${idx}`}
                     className={`inline-block mr-1.5 transition-colors ${
                       isMatched
-                        ? 'text-[#6EE7B7] font-semibold'
+                        ? 'text-[#6EE7B7] font-medium'
                         : isMissedAfterEval
                         ? 'text-[#FCD34D] underline decoration-[#F59E0B] underline-offset-4'
-                        : 'text-[#FFFFFF]'
+                        : 'text-[#F3F6FC]'
                     }`}
                   >
                     {word}
@@ -286,7 +286,7 @@ export const SpeakingPracticeModal: React.FC<SpeakingPracticeModalProps> = ({
             </p>
 
             {sinhalaTranslation && (
-              <p className="mt-3 pt-3 border-t border-[rgba(165,180,252,0.12)] text-xs sm:text-sm font-sinhala text-[#CBD5E1] leading-relaxed">
+              <p lang="si" className="mt-3 pt-3 border-t border-[rgba(165,180,252,0.12)] text-[13.5px] sm:text-sm font-sinhala text-[#CBD5E5] leading-[1.72]">
                 {sinhalaTranslation}
               </p>
             )}
@@ -297,8 +297,8 @@ export const SpeakingPracticeModal: React.FC<SpeakingPracticeModalProps> = ({
             {!speechSupported ? (
               <div className="w-full p-4 rounded-2xl bg-[rgba(120,53,15,0.3)] border border-[rgba(251,191,36,0.4)] text-xs text-[#FDE68A] flex items-start gap-2.5">
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#FBBF24]" />
-                <div className="font-sinhala leading-relaxed">
-                  මෙම Browser එකේ Voice Recognition පහසුකම සහාය නොදක්වයි. කරුණාකර Google Chrome හෝ Microsoft Edge භාවිතා කරන්න, නැතහොත් Listen First ඔබා ශබ්ද නඟා කියවා පුහුණු වන්න.
+                <div className="leading-relaxed">
+                  Voice recognition is not supported in this browser. Please use Google Chrome or Microsoft Edge, or tap Listen First and practice reading aloud.
                 </div>
               </div>
             ) : (
@@ -315,19 +315,19 @@ export const SpeakingPracticeModal: React.FC<SpeakingPracticeModalProps> = ({
                   {isListening ? (
                     <>
                       <MicOff className="w-4 h-4" />
-                      <span>නවත්වන්න (Stop Listening)</span>
+                      <span>Stop Listening</span>
                     </>
                   ) : (
                     <>
                       <Mic className="w-4 h-4" />
-                      <span>කියවන්න පටන් ගන්න (Start Speaking)</span>
+                      <span>Start Speaking</span>
                     </>
                   )}
                 </button>
-                <p className="mt-2.5 text-xs text-[#94A3B8] font-sinhala text-center">
+                <p className="mt-2.5 text-xs text-[#94A3B8] text-center">
                   {isListening
-                    ? 'සවන් දෙමින් පවතී... ඉංග්‍රීසි වාක්‍යය පැහැදිලිව කියවන්න.'
-                    : 'බොත්තම ඔබා ඉහත ඉංග්‍රීසි වාක්‍යය හඬ නඟා කියවන්න.'}
+                    ? 'Listening... Read the English sentence clearly.'
+                    : 'Tap the button and read the English sentence aloud.'}
                 </p>
               </>
             )}
@@ -337,7 +337,7 @@ export const SpeakingPracticeModal: React.FC<SpeakingPracticeModalProps> = ({
           {errorMessage && (
             <div className="p-3.5 rounded-xl bg-[rgba(76,5,25,0.65)] border border-[rgba(251,113,133,0.45)] text-xs text-[#FFE4E6] flex items-start gap-2.5">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#FB7185]" />
-              <span className="font-sinhala leading-relaxed">{errorMessage}</span>
+              <span className="leading-relaxed">{errorMessage}</span>
             </div>
           )}
 
@@ -346,7 +346,7 @@ export const SpeakingPracticeModal: React.FC<SpeakingPracticeModalProps> = ({
             <div className="p-4 rounded-2xl bg-[#0B1124] border border-[rgba(165,180,252,0.18)] space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-[#94A3B8]">
-                  You said (ඔබ කී දේ):
+                  You said:
                 </span>
                 <span
                   className={`inline-flex items-center gap-1.5 text-xs font-bold tabular-nums ${
@@ -366,12 +366,12 @@ export const SpeakingPracticeModal: React.FC<SpeakingPracticeModalProps> = ({
                 &ldquo;{spokenText}&rdquo;
               </p>
 
-              <p className="text-xs font-sinhala text-[#CBD5E1]">
+              <p className="text-xs text-[#CBD5E1]">
                 {accuracyPct >= 80
-                  ? 'විශිෂ්ටයි! ඔබේ ඉංග්‍රීසි උච්චාරණය ඉතා පැහැදිලියි.'
+                  ? 'Great! Your English pronunciation is very clear.'
                   : accuracyPct >= 50
-                  ? 'හොඳ උත්සාහයක්! කහ පැහැති වචන නැවත අසා පුහුණු වන්න.'
-                  : 'නැවත Listen First ඔබා අසමින් සෙමින් කියවන්න.'}
+                  ? 'Good try! Listen to the highlighted words and try again.'
+                  : 'Tap Listen First and read along slowly.'}
               </p>
             </div>
           )}
@@ -401,7 +401,7 @@ export const SpeakingPracticeModal: React.FC<SpeakingPracticeModalProps> = ({
             }}
             className="px-5 py-2 rounded-full bg-indigo-cta text-[#FFFFFF] text-xs font-bold transition-all cursor-pointer"
           >
-            Done · අවසන්
+            Done
           </button>
         </div>
       </div>

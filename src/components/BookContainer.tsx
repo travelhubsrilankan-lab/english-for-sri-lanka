@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, Suspense, lazy } from 'react';
 import { Story, StorySentence, VocabularyWord } from '../types/story';
 import { CATEGORIES } from '../data/categories';
 import { STORIES } from '../data/stories';
@@ -35,10 +35,17 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { speechNarrator, soundEffects } from '../utils/audio';
-import { VocabularyModal } from './VocabularyModal';
-import { QuizModal } from './QuizModal';
-import { SpeakingPracticeModal } from './SpeakingPracticeModal';
 import { useUserProgress, ReaderTheme } from '../context/UserProgressContext';
+
+const VocabularyModal = lazy(() =>
+  import('./VocabularyModal').then((m) => ({ default: m.VocabularyModal }))
+);
+const QuizModal = lazy(() =>
+  import('./QuizModal').then((m) => ({ default: m.QuizModal }))
+);
+const SpeakingPracticeModal = lazy(() =>
+  import('./SpeakingPracticeModal').then((m) => ({ default: m.SpeakingPracticeModal }))
+);
 
 interface BookContainerProps {
   story?: Story;
@@ -161,13 +168,10 @@ export const BookContainer: React.FC<BookContainerProps> = ({
             <FolderOpen className="w-6 h-6" />
           </div>
           <h1 className="text-xl sm:text-2xl font-serif font-bold text-[#FFFFFF]">
-            <span lang="si" className="font-sinhala">
-              කතා ඉක්මනින් එනවා
-            </span>{' '}
-            · Stories coming soon
+            Stories coming soon
           </h1>
-          <p lang="si" className="mt-2 text-xs sm:text-sm font-sinhala text-[#94A3B8] max-w-md mx-auto">
-            ඔබ සෙවූ කතාව දැනට පුස්තකාලයේ නොමැත. මුල් පිටුවට ගොස් කතා කාණ්ඩ බලන්න.
+          <p className="mt-2 text-xs sm:text-sm text-[#94A3B8] max-w-md mx-auto">
+            This story could not be found in the library. Return home to browse available categories.
           </p>
           <button
             type="button"
@@ -175,7 +179,7 @@ export const BookContainer: React.FC<BookContainerProps> = ({
             className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-indigo-cta text-[#FFFFFF] text-xs font-semibold cursor-pointer min-h-[44px]"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Home / මුල් පිටුව</span>
+            <span>Home</span>
           </button>
         </div>
       </div>
@@ -333,19 +337,12 @@ export const BookContainer: React.FC<BookContainerProps> = ({
   };
 
   const enFontClasses = [
-    'text-base sm:text-[17px]',
-    'text-lg sm:text-[19px]',
-    'text-xl sm:text-[22px]',
-    'text-[22px] sm:text-[25px]',
-  ];
-  const siFontClasses = [
-    'text-xs sm:text-[13px]',
-    'text-sm',
-    'text-base',
-    'text-base sm:text-[17px]',
+    'text-[17px] sm:text-[18px]',
+    'text-[18.5px] sm:text-[20px]',
+    'text-[20.5px] sm:text-[23px]',
+    'text-[23px] sm:text-[26px]',
   ];
   const activeEnFont = enFontClasses[readerFontSize] || enFontClasses[1];
-  const activeSiFont = siFontClasses[readerFontSize] || siFontClasses[1];
 
   const themePalette: Record<
     ReaderTheme,
@@ -374,86 +371,86 @@ export const BookContainer: React.FC<BookContainerProps> = ({
     }
   > = {
     night: {
-      sheet: 'bg-[rgba(15,23,46,0.94)] border-[rgba(165,180,252,0.2)]',
-      borderSubtle: 'border-[rgba(165,180,252,0.16)]',
-      title: 'text-[#FFFFFF]',
-      subtitle: 'text-[#CBD5E1]',
-      meta: 'text-[#94A3B8]',
-      accent: 'text-[#8CA8FF]',
-      sentenceIdle: 'hover:bg-[rgba(99,102,241,0.1)]',
-      sentenceActive: 'bg-[rgba(99,102,241,0.24)] text-[#FFFFFF] px-1 py-0.5',
-      enText: 'text-[#F1F5F9]',
-      siText: 'text-[#CBD5E1]',
-      vocabWord: 'text-[#9CB8FF] decoration-[#657BFF] hover:text-[#FFFFFF]',
+      sheet: 'bg-[rgba(15,23,46,0.94)] border-[rgba(165,180,252,0.18)]',
+      borderSubtle: 'border-[rgba(165,180,252,0.14)]',
+      title: 'text-[#F3F6FC]',
+      subtitle: 'text-[#CBD5E5]',
+      meta: 'text-[#9FB0CA]',
+      accent: 'text-[#93AEFF]',
+      sentenceIdle: 'hover:bg-[rgba(99,102,241,0.09)]',
+      sentenceActive: 'bg-[rgba(99,102,241,0.22)] text-[#F8FAFC] px-1.5 py-0.5',
+      enText: 'text-[#E7EDF7]',
+      siText: 'text-[#CBD5E5]',
+      vocabWord: 'text-[#A9C2FF] decoration-[rgba(140,168,255,0.52)] hover:text-[#F8FAFC] hover:decoration-[#93AEFF]',
       vocabBox:
-        'bg-[#121B36] border-[rgba(165,180,252,0.15)] hover:border-[rgba(108,123,255,0.6)]',
-      vocabTitle: 'text-[#FFFFFF]',
-      vocabSi: 'text-[#9CB8FF]',
-      comfortBar: 'bg-[#0B1124] border-[rgba(165,180,252,0.16)]',
-      comfortBtnIdle: 'text-[#CBD5E1] hover:text-[#FFFFFF] hover:bg-[#182345]',
+        'bg-[#121B36] border-[rgba(165,180,252,0.14)] hover:border-[rgba(108,123,255,0.55)]',
+      vocabTitle: 'text-[#F1F5FB]',
+      vocabSi: 'text-[#A3BDFF]',
+      comfortBar: 'bg-[#0B1124] border-[rgba(165,180,252,0.15)]',
+      comfortBtnIdle: 'text-[#CBD5E1] hover:text-[#F8FAFC] hover:bg-[#182345]',
       speakBtn:
-        'bg-[#1A264B] hover:bg-[#243566] text-[#9CB8FF] border border-[rgba(129,140,248,0.25)]',
+        'bg-[#1A264B] hover:bg-[#243566] text-[#A9C2FF] border border-[rgba(129,140,248,0.24)]',
       moralCard:
-        'bg-[rgba(24,35,70,0.92)] border-[rgba(251,191,36,0.35)] shadow-[0_12px_32px_-12px_rgba(251,191,36,0.18)]',
+        'bg-[rgba(24,35,70,0.92)] border-[rgba(251,191,36,0.3)] shadow-[0_12px_32px_-12px_rgba(251,191,36,0.14)]',
       moralBadge:
-        'bg-[rgba(251,191,36,0.14)] text-[#FCD34D] border border-[rgba(251,191,36,0.3)]',
-      moralAdviceBox: 'bg-[rgba(15,23,46,0.75)] border-[rgba(165,180,252,0.16)]',
-      moralAdviceText: 'text-[#E2E8F0]',
+        'bg-[rgba(251,191,36,0.14)] text-[#FCD34D] border border-[rgba(251,191,36,0.28)]',
+      moralAdviceBox: 'bg-[rgba(15,23,46,0.75)] border-[rgba(165,180,252,0.15)]',
+      moralAdviceText: 'text-[#E4EBF5]',
     },
     light: {
-      sheet: 'bg-[#F8FAFC] border-[#CBD5E1]',
-      borderSubtle: 'border-[#CBD5E1]',
-      title: 'text-[#0F172A]',
-      subtitle: 'text-[#334155]',
-      meta: 'text-[#475569]',
+      sheet: 'bg-[#FAF8F3] border-[#D8D3C8]',
+      borderSubtle: 'border-[#E2DDD2]',
+      title: 'text-[#1B2432]',
+      subtitle: 'text-[#3E4C5E]',
+      meta: 'text-[#5A687A]',
       accent: 'text-[#4338CA]',
-      sentenceIdle: 'hover:bg-[#E0E7FF]',
-      sentenceActive: 'bg-[#E0E7FF] text-[#1E1B4B] px-1 py-0.5',
-      enText: 'text-[#0F172A]',
-      siText: 'text-[#334155]',
-      vocabWord: 'text-[#3730A3] decoration-[#4F46E5] hover:text-[#1E1B4B]',
-      vocabBox: 'bg-[#FFFFFF] border-[#CBD5E1] hover:border-[#4F46E5]',
-      vocabTitle: 'text-[#0F172A]',
+      sentenceIdle: 'hover:bg-[#E7ECFA]',
+      sentenceActive: 'bg-[#E3E9FA] text-[#181D38] px-1.5 py-0.5',
+      enText: 'text-[#232D3F]',
+      siText: 'text-[#3E4C5E]',
+      vocabWord: 'text-[#3730A3] decoration-[rgba(79,70,229,0.45)] hover:text-[#1E1B4B] hover:decoration-[#4338CA]',
+      vocabBox: 'bg-[#FFFFFF] border-[#DDD8CD] hover:border-[#4F46E5]',
+      vocabTitle: 'text-[#1B2432]',
       vocabSi: 'text-[#4338CA]',
-      comfortBar: 'bg-[#E2E8F0] border-[#CBD5E1]',
-      comfortBtnIdle: 'text-[#334155] hover:text-[#0F172A] hover:bg-[#CBD5E1]',
-      speakBtn: 'bg-[#E0E7FF] hover:bg-[#C7D2FE] text-[#3730A3] border border-[#A5B4FC]',
+      comfortBar: 'bg-[#ECE8DF] border-[#D8D3C8]',
+      comfortBtnIdle: 'text-[#3E4C5E] hover:text-[#1B2432] hover:bg-[#DED8CC]',
+      speakBtn: 'bg-[#E5E9FA] hover:bg-[#D4DCFA] text-[#3730A3] border border-[#B4C0F5]',
       moralCard:
-        'bg-[#FFFBEB] border-[#FCD34D] shadow-[0_10px_28px_-10px_rgba(217,119,6,0.16)]',
-      moralBadge: 'bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]',
-      moralAdviceBox: 'bg-[#FFFFFF] border-[#FDE68A]',
-      moralAdviceText: 'text-[#1E293B]',
+        'bg-[#FEF9E7] border-[#E9D18B] shadow-[0_10px_28px_-10px_rgba(217,119,6,0.12)]',
+      moralBadge: 'bg-[#FDEFC7] text-[#8A3E0F] border border-[#EED38A]',
+      moralAdviceBox: 'bg-[#FFFFFF] border-[#F0DC9B]',
+      moralAdviceText: 'text-[#273244]',
     },
     sepia: {
-      sheet: 'bg-[#F5EBD6] border-[#D6C3A0]',
-      borderSubtle: 'border-[#D6C3A0]',
-      title: 'text-[#2C1E12]',
-      subtitle: 'text-[#4A3525]',
-      meta: 'text-[#6E533E]',
+      sheet: 'bg-[#F6EEDC] border-[#D8C7A8]',
+      borderSubtle: 'border-[#DCCBB0]',
+      title: 'text-[#2F2115]',
+      subtitle: 'text-[#523D2B]',
+      meta: 'text-[#735943]',
       accent: 'text-[#8B4513]',
-      sentenceIdle: 'hover:bg-[#EFE1C6]',
-      sentenceActive: 'bg-[#E8D5B2] text-[#24170D] px-1 py-0.5',
-      enText: 'text-[#24170D]',
-      siText: 'text-[#4A3525]',
-      vocabWord: 'text-[#7C2D12] decoration-[#B45309] hover:text-[#451A03]',
-      vocabBox: 'bg-[#FAF3E3] border-[#D6C3A0] hover:border-[#9A5B25]',
-      vocabTitle: 'text-[#2C1E12]',
+      sentenceIdle: 'hover:bg-[#EDE0C6]',
+      sentenceActive: 'bg-[#E6D4B2] text-[#281B10] px-1.5 py-0.5',
+      enText: 'text-[#312216]',
+      siText: 'text-[#523D2B]',
+      vocabWord: 'text-[#7C2D12] decoration-[rgba(180,83,9,0.45)] hover:text-[#451A03] hover:decoration-[#9A3412]',
+      vocabBox: 'bg-[#FBF5E8] border-[#D8C7A8] hover:border-[#9A5B25]',
+      vocabTitle: 'text-[#2F2115]',
       vocabSi: 'text-[#8B4513]',
-      comfortBar: 'bg-[#E9DBBF] border-[#D6C3A0]',
-      comfortBtnIdle: 'text-[#4A3525] hover:text-[#2C1E12] hover:bg-[#DFCFAF]',
-      speakBtn: 'bg-[#EEDEC0] hover:bg-[#E4CFA8] text-[#7C2D12] border border-[#C8AD82]',
+      comfortBar: 'bg-[#EADDC4] border-[#D8C7A8]',
+      comfortBtnIdle: 'text-[#523D2B] hover:text-[#2F2115] hover:bg-[#DFCFAF]',
+      speakBtn: 'bg-[#EEDFC2] hover:bg-[#E4CFA8] text-[#7C2D12] border border-[#C8AD82]',
       moralCard:
-        'bg-[#EFE1C6] border-[#B45309] shadow-[0_10px_28px_-10px_rgba(139,69,19,0.18)]',
+        'bg-[#EFE1C6] border-[#C49A6C] shadow-[0_10px_28px_-10px_rgba(139,69,19,0.14)]',
       moralBadge: 'bg-[#E5CFA3] text-[#78350F] border border-[#C8AD82]',
-      moralAdviceBox: 'bg-[#FAF3E3] border-[#D6C3A0]',
-      moralAdviceText: 'text-[#2C1E12]',
+      moralAdviceBox: 'bg-[#FBF5E8] border-[#D8C7A8]',
+      moralAdviceText: 'text-[#312216]',
     },
   };
 
   const t = themePalette[readerTheme];
 
   return (
-    <div className="w-full max-w-4xl mx-auto px-3.5 sm:px-6 py-5 sm:py-7 flex flex-col items-center">
+    <div className="w-full max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 py-5 sm:py-8 flex flex-col items-center">
       {/* Top Reader Controls Bar */}
       <div className="w-full flex flex-wrap items-center justify-between gap-2.5 mb-4">
         <div className="flex flex-wrap items-center gap-2">
@@ -468,7 +465,7 @@ export const BookContainer: React.FC<BookContainerProps> = ({
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[rgba(17,25,51,0.92)] hover:bg-[#172245] text-[#E2E8F0] border border-[rgba(165,180,252,0.22)] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap min-h-[40px]"
           >
             <ArrowLeft className="w-3.5 h-3.5 text-[#8CA8FF]" />
-            <span>Home / <span lang="si" className="font-sinhala">මුල් පිටුව</span></span>
+            <span>Home</span>
           </button>
 
           <button
@@ -539,9 +536,7 @@ export const BookContainer: React.FC<BookContainerProps> = ({
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[rgba(17,25,51,0.92)] hover:bg-[#172245] text-[#E2E8F0] border border-[rgba(165,180,252,0.22)] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap min-h-[40px]"
             >
               <BookMarked className="w-3.5 h-3.5 text-[#8CA8FF]" />
-              <span lang="si" className="font-sinhala">
-                වචන ({visibleVocabulary.length})
-              </span>
+              <span>Words ({visibleVocabulary.length})</span>
             </button>
           )}
 
@@ -555,7 +550,7 @@ export const BookContainer: React.FC<BookContainerProps> = ({
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-indigo-cta text-[#FFFFFF] text-xs font-bold transition-all cursor-pointer whitespace-nowrap min-h-[40px]"
             >
               <Award className="w-3.5 h-3.5" />
-              <span>Quiz · ප්‍රශ්න</span>
+              <span>Quiz</span>
             </button>
           )}
         </div>
@@ -639,10 +634,12 @@ export const BookContainer: React.FC<BookContainerProps> = ({
         </div>
       </div>
 
-      {/* Main Reader Storybook Sheet */}
-      <article
-        className={`w-full backdrop-blur-md rounded-3xl p-4 sm:p-8 border shadow-[0_24px_70px_-12px_rgba(0,0,0,0.45)] flex flex-col justify-between transition-colors ${t.sheet}`}
-      >
+      {/* 2-Column Wide Desktop Reader Studio */}
+      <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        {/* Main Reader Storybook Sheet */}
+        <article
+          className={`lg:col-span-8 min-w-0 w-full backdrop-blur-md rounded-3xl p-4 sm:p-8 lg:p-10 border shadow-[0_24px_70px_-12px_rgba(0,0,0,0.45)] flex flex-col justify-between transition-colors ${t.sheet}`}
+        >
         {/* Story Title & Metadata Banner */}
         <header
           className={`pb-5 mb-6 border-b flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 ${t.borderSubtle}`}
@@ -652,6 +649,10 @@ export const BookContainer: React.FC<BookContainerProps> = ({
               <img
                 src={story.coverImage}
                 alt={`${story.title} - ${story.titleSi}`}
+                width={288}
+                height={216}
+                decoding="async"
+                fetchPriority="high"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
               />
@@ -669,10 +670,6 @@ export const BookContainer: React.FC<BookContainerProps> = ({
 
               <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg font-semibold ${levelInfo.badgeClass}`}>
                 <span>{levelInfo.labelEn}</span>
-                <span aria-hidden="true">·</span>
-                <span lang="si" className="font-sinhala">
-                  {levelInfo.labelSi}
-                </span>
               </span>
 
               <span className="inline-flex items-center gap-1 tabular-nums">
@@ -695,27 +692,27 @@ export const BookContainer: React.FC<BookContainerProps> = ({
               )}
             </div>
 
-            <h1 className={`text-xl sm:text-3xl font-serif font-bold tracking-tight ${t.title}`}>
+            <h1 className={`text-xl sm:text-3xl font-serif font-semibold leading-[1.28] tracking-[-0.01em] ${t.title}`}>
               {story.title}
             </h1>
             <p
               lang="si"
-              className={`text-sm sm:text-base font-sinhala font-medium mt-1 tracking-[0.01em] ${t.subtitle}`}
+              className={`text-[14.5px] sm:text-base font-sinhala font-medium mt-1.5 leading-[1.7] ${t.subtitle}`}
             >
               {story.titleSi}
             </p>
-            <p lang="si" className={`text-xs font-sinhala mt-2 leading-relaxed ${t.meta}`}>
+            <p lang="si" className={`text-[13px] sm:text-[13.5px] font-sinhala font-normal mt-2 leading-[1.75] ${t.meta}`}>
               {story.summarySi}
             </p>
           </div>
         </header>
 
         {/* Continuous Flowing English Story Paragraphs (Hover/Tap underlined words for Sinhala meanings) */}
-        <div className="space-y-5">
+        <div className="space-y-6 max-w-[68ch]">
           {groupedParagraphs.map((paraSentences, pIdx) => (
             <p
               key={pIdx}
-              className={`font-serif leading-[1.85] tracking-[0.005em] ${activeEnFont} ${t.enText}`}
+              className={`story-prose ${activeEnFont} ${t.enText}`}
             >
               {paraSentences.map(({ sentence, globalIndex }, sLocalIdx) => {
                 const isActive = (isPlaying || isVoiceActive) && activeSentenceIndex === globalIndex;
@@ -753,7 +750,7 @@ export const BookContainer: React.FC<BookContainerProps> = ({
                                 e.stopPropagation();
                                 handleWordClick(w.vocab);
                               }}
-                              className={`font-medium underline decoration-2 underline-offset-4 cursor-pointer transition-colors ${t.vocabWord}`}
+                              className={`font-normal underline decoration-[1.5px] underline-offset-[5px] cursor-pointer transition-colors ${t.vocabWord}`}
                             >
                               {w.displayWord}
                             </span>
@@ -773,15 +770,15 @@ export const BookContainer: React.FC<BookContainerProps> = ({
         {/* Optional Story Ending Moral Card */}
         {story.moral && (
           <section
-            aria-label="Story message and life advice"
+            aria-label="Story moral"
             className={`mt-8 p-5 sm:p-6 rounded-2xl border transition-colors ${t.moralCard}`}
           >
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
               <div
-                className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold font-sinhala ${t.moralBadge}`}
+                className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold ${t.moralBadge}`}
               >
                 <Lightbulb className="w-3.5 h-3.5" />
-                <span lang="si">කතාවෙන් ගත හැකි පණිවිඩය · Story Moral</span>
+                <span>Story Moral</span>
               </div>
 
               <button
@@ -795,80 +792,13 @@ export const BookContainer: React.FC<BookContainerProps> = ({
               </button>
             </div>
 
-            <p className={`font-serif font-semibold leading-relaxed ${activeEnFont} ${t.enText}`}>
+            <p className={`story-prose font-medium ${activeEnFont} ${t.enText}`}>
               &ldquo;{story.moral.messageEn}&rdquo;
             </p>
-
-            <p
-              lang="si"
-              className={`font-sinhala font-medium mt-2 leading-relaxed ${activeSiFont} ${t.siText}`}
-            >
-              {story.moral.messageSi}
-            </p>
-
-            <div className={`mt-4 p-3.5 sm:p-4 rounded-xl border ${t.moralAdviceBox}`}>
-              <p lang="si" className={`text-xs font-bold font-sinhala mb-1 ${t.accent}`}>
-                ජීවිතයට වටිනා උපදේශය (Practical Advice)
-              </p>
-              <p lang="si" className={`font-sinhala leading-relaxed ${activeSiFont} ${t.moralAdviceText}`}>
-                {story.moral.adviceSi}
-              </p>
-            </div>
           </section>
         )}
 
-        {/* Key Vocabulary Reference Section */}
-        {visibleVocabulary.length > 0 && (
-          <div className={`mt-8 pt-6 border-t ${t.borderSubtle}`}>
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <h2 lang="si" className={`text-xs font-bold font-sinhala ${t.subtitle}`}>
-                ප්‍රධාන ඉංග්‍රීසි වචන ({visibleVocabulary.length})
-              </h2>
-              <span lang="si" className={`text-xs font-sinhala ${t.meta}`}>
-                ⭐ My Words වෙත Save කිරීමට තරු සලකුණ ඔබන්න
-              </span>
-            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
-              {visibleVocabulary.map((vocab) => {
-                const saved = isWordSaved(vocab.word);
-                return (
-                  <div
-                    key={vocab.word}
-                    onClick={() => handleWordClick(vocab)}
-                    className={`p-3 rounded-xl border text-left transition-colors flex items-center justify-between gap-2 cursor-pointer ${t.vocabBox}`}
-                  >
-                    <div className="min-w-0">
-                      <p className={`text-xs font-bold truncate ${t.vocabTitle}`}>{vocab.word}</p>
-                      <p lang="si" className={`text-xs font-sinhala font-medium truncate ${t.vocabSi}`}>
-                        {vocab.sinhalaMeaning}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-1 shrink-0">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          soundEffects.playClick();
-                          toggleSaveWord(vocab, story.id);
-                        }}
-                        className="p-2 rounded-lg hover:bg-[rgba(251,191,36,0.18)] transition-colors cursor-pointer"
-                        title={saved ? 'Remove from My Words' : 'Save to My Words'}
-                      >
-                        <Star
-                          className={`w-4 h-4 ${
-                            saved ? 'fill-[#FBBF24] text-[#FBBF24]' : t.meta
-                          }`}
-                        />
-                      </button>
-                      <Volume2 className={`w-4 h-4 ${t.accent}`} />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
 
         {/* Inline Story Comprehension Quiz Section (ප්‍රශ්නාවලිය) */}
         {story.quiz.length > 0 && (() => {
@@ -892,20 +822,17 @@ export const BookContainer: React.FC<BookContainerProps> = ({
             >
               <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <div>
-                  <h2 className={`text-base sm:text-lg font-serif font-bold flex items-center gap-2 ${t.title}`}>
+                  <h2 className={`text-base sm:text-lg font-serif font-semibold flex items-center gap-2 ${t.title}`}>
                     <Award className={`w-4 h-4 ${t.accent}`} />
-                    <span>Comprehension Quiz ·</span>
-                    <span lang="si" className="font-sinhala">
-                      ප්‍රශ්න ({story.quiz.length})
-                    </span>
+                    <span>Comprehension Quiz ({story.quiz.length})</span>
                   </h2>
-                  <p lang="si" className={`text-xs font-sinhala mt-0.5 ${t.meta}`}>
-                    කතාව කියවූ පසු පහත ප්‍රශ්නවලට නිවැරදි පිළිතුර තෝරන්න
+                  <p className={`text-xs mt-0.5 ${t.meta}`}>
+                    Choose the best answer for each question
                   </p>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className={`text-xs font-bold tabular-nums px-3 py-1 rounded-full ${t.speakBtn}`}>
+                  <span className={`text-xs font-semibold tabular-nums px-3 py-1 rounded-full ${t.speakBtn}`}>
                     {correctCount} / {story.quiz.length} Correct
                   </span>
                   {answeredCount > 0 && (
@@ -936,7 +863,7 @@ export const BookContainer: React.FC<BookContainerProps> = ({
                       key={qIdx}
                       className={`p-4 sm:p-5 rounded-2xl border transition-colors ${t.vocabBox}`}
                     >
-                      <p className={`font-serif font-semibold text-sm sm:text-base mb-3 ${t.title}`}>
+                      <p className={`font-serif font-medium text-[15px] sm:text-[17px] leading-relaxed mb-3 ${t.title}`}>
                         <span className={`font-mono text-xs mr-2 ${t.accent}`}>
                           0{qIdx + 1}.
                         </span>
@@ -1003,7 +930,7 @@ export const BookContainer: React.FC<BookContainerProps> = ({
                           }`}
                         >
                           <p className="font-bold mb-0.5">
-                            {isCorrect ? '✔ නිවැරදි පිළිතුරක්! (Correct!)' : '✖ වැරදියි (Incorrect)'}
+                            {isCorrect ? '✔ Correct!' : '✖ Incorrect'}
                           </p>
                           <p lang="si" className="font-sinhala">
                             {q.explanation}
@@ -1023,8 +950,8 @@ export const BookContainer: React.FC<BookContainerProps> = ({
                       : 'bg-[#ECFDF5] border-[#6EE7B7] text-[#065F46]'
                   }`}
                 >
-                  <p lang="si" className="text-xs sm:text-sm font-sinhala font-bold">
-                    විශිෂ්ටයි! ඔබ ප්‍රශ්න {story.quiz.length}න් {correctCount}කට නිවැරදි පිළිතුරු ලබා දුන්නා (
+                  <p className="text-xs sm:text-sm font-bold">
+                    Great job! You answered {correctCount} of {story.quiz.length} correctly (
                     {Math.round((correctCount / story.quiz.length) * 100)}%).
                   </p>
                   <button
@@ -1036,9 +963,7 @@ export const BookContainer: React.FC<BookContainerProps> = ({
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-indigo-cta text-[#FFFFFF] text-xs font-bold cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
-                    <span lang="si" className="font-sinhala">
-                      නැවත උත්සාහ කරන්න
-                    </span>
+                    <span>Try Again</span>
                   </button>
                 </div>
               )}
@@ -1056,15 +981,15 @@ export const BookContainer: React.FC<BookContainerProps> = ({
               soundEffects.playCompletionChime();
               markStoryComplete(story.id);
             }}
-            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold font-sinhala transition-colors cursor-pointer min-h-[42px] ${
+            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold transition-colors cursor-pointer min-h-[42px] ${
               isStoryCompleted
                 ? 'bg-[rgba(16,185,129,0.2)] border border-[rgba(52,211,153,0.45)] text-[#10B981]'
                 : 'bg-[#182242] hover:bg-[#1F2D57] border border-[rgba(165,180,252,0.22)] text-[#E2E8F0]'
             }`}
           >
             <CheckCircle2 className="w-4 h-4" />
-            <span lang="si">
-              {isStoryCompleted ? 'කියවා අවසන් (Finished ✔)' : 'කතාව අවසන් ලෙස සලකුණු කරන්න ✔'}
+            <span>
+              {isStoryCompleted ? 'Finished ✔' : 'Mark as Finished ✔'}
             </span>
           </button>
 
@@ -1079,7 +1004,7 @@ export const BookContainer: React.FC<BookContainerProps> = ({
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-indigo-cta text-[#FFFFFF] font-bold text-xs transition-all cursor-pointer whitespace-nowrap min-h-[42px]"
               >
                 <Award className="w-3.5 h-3.5" />
-                <span>Take Quiz · ප්‍රශ්නාවලිය</span>
+                <span>Take Quiz</span>
               </button>
             )}
             <button
@@ -1087,12 +1012,138 @@ export const BookContainer: React.FC<BookContainerProps> = ({
               onClick={onBackToStories}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#182242] hover:bg-[#1E2B52] text-[#E2E8F0] border border-[rgba(165,180,252,0.22)] font-semibold text-xs transition-colors cursor-pointer whitespace-nowrap min-h-[42px]"
             >
-              <span>Home / මුල් පිටුව</span>
+              <span>Home</span>
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
         </div>
-      </article>
+        </article>
+
+        {/* Right Companion Sidebar: Reading Progress, Quick Tools & Key Vocabulary */}
+        <aside className="lg:col-span-4 lg:sticky lg:top-24 space-y-5 min-w-0">
+          {/* Quick Reading Session Summary */}
+          <div
+            className={`rounded-3xl p-5 border shadow-[0_18px_45px_-14px_rgba(0,0,0,0.45)] transition-colors ${t.sheet}`}
+          >
+            <div className={`flex items-center justify-between gap-2 pb-3.5 border-b mb-4 ${t.borderSubtle}`}>
+              <div>
+                <p className={`text-xs font-semibold ${t.accent}`}>Reader Companion</p>
+                <p className={`text-sm font-serif font-semibold mt-0.5 ${t.title}`}>
+                  Audio &amp; Study Tools
+                </p>
+              </div>
+              {sentences.length > 0 && (
+                <span className={`text-xs font-mono font-semibold tabular-nums ${t.meta}`}>
+                  Sentence {activeSentenceIndex + 1}/{sentences.length}
+                </span>
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              {story.hasAudio && sentences.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleTogglePlay}
+                  className="col-span-2 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-cta text-[#FFFFFF] text-xs font-bold cursor-pointer min-h-[40px]"
+                >
+                  {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 fill-[#FFFFFF]" />}
+                  <span>{isPlaying ? 'Pause Story Audio' : 'Listen to Full Story'}</span>
+                </button>
+              )}
+
+              {sentences.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEffects.playClick();
+                    setSpeakingSentence(sentences[activeSentenceIndex] || sentences[0]);
+                  }}
+                  className={`inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold cursor-pointer min-h-[40px] ${t.speakBtn}`}
+                >
+                  <Mic className="w-3.5 h-3.5" />
+                  <span>Speak Practice</span>
+                </button>
+              )}
+
+              {story.quiz.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEffects.playClick();
+                    setIsQuizModalOpen(true);
+                  }}
+                  className={`inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold cursor-pointer min-h-[40px] ${t.speakBtn}`}
+                >
+                  <Award className="w-3.5 h-3.5" />
+                  <span>Quiz Mode</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Interactive Story Key Vocabulary Panel */}
+          {visibleVocabulary.length > 0 && (
+            <div
+              className={`rounded-3xl p-5 border shadow-[0_18px_45px_-14px_rgba(0,0,0,0.45)] transition-colors ${t.sheet}`}
+            >
+              <div className={`flex flex-wrap items-center justify-between gap-2 pb-3 mb-3.5 border-b ${t.borderSubtle}`}>
+                <h2 className={`text-sm font-serif font-semibold ${t.title}`}>
+                  Key Vocabulary ({visibleVocabulary.length})
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEffects.playClick();
+                    setIsVocabModalOpen(true);
+                  }}
+                  className={`text-xs font-semibold cursor-pointer hover:underline ${t.accent}`}
+                >
+                  View All
+                </button>
+              </div>
+
+              <div className="space-y-2.5 lg:max-h-[calc(100vh-22rem)] lg:overflow-y-auto pr-1">
+                {visibleVocabulary.map((vocab) => {
+                  const saved = isWordSaved(vocab.word);
+                  return (
+                    <div
+                      key={vocab.word}
+                      onClick={() => handleWordClick(vocab)}
+                      className={`p-3 rounded-xl border text-left transition-colors flex items-center justify-between gap-2 cursor-pointer ${t.vocabBox}`}
+                    >
+                      <div className="min-w-0">
+                        <p className={`text-sm font-semibold truncate ${t.vocabTitle}`}>{vocab.word}</p>
+                        <p lang="si" className={`text-[13px] font-sinhala font-medium truncate mt-0.5 ${t.vocabSi}`}>
+                          {vocab.sinhalaMeaning}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            soundEffects.playClick();
+                            toggleSaveWord(vocab, story.id);
+                          }}
+                          className="p-2 rounded-lg hover:bg-[rgba(251,191,36,0.18)] transition-colors cursor-pointer"
+                          title={saved ? 'Remove from My Words' : 'Save to My Words'}
+                        >
+                          <Star
+                            className={`w-4 h-4 ${
+                              saved ? 'fill-[#FBBF24] text-[#FBBF24]' : t.meta
+                            }`}
+                          />
+                        </button>
+                        <Volume2 className={`w-4 h-4 ${t.accent}`} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </aside>
+      </div>
 
       {/* Bottom Audio Narration Bar */}
       {story.hasAudio && sentences.length > 0 && (
@@ -1119,9 +1170,7 @@ export const BookContainer: React.FC<BookContainerProps> = ({
               className="inline-flex items-center gap-2 px-4 sm:px-5 py-2 rounded-full bg-indigo-cta text-[#FFFFFF] font-bold text-xs sm:text-sm transition-all cursor-pointer whitespace-nowrap min-h-[40px]"
             >
               {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 fill-[#FFFFFF]" />}
-              <span lang="si" className="font-sinhala">
-                {isPlaying ? 'නවත්වන්න' : 'අසන්න'}
-              </span>
+              <span>{isPlaying ? 'Pause' : 'Listen'}</span>
 
               {isVoiceActive && (
                 <span className="flex items-end gap-0.5 h-3 ml-1">
@@ -1150,9 +1199,7 @@ export const BookContainer: React.FC<BookContainerProps> = ({
             title="Speech speed"
           >
             <Gauge className="w-3.5 h-3.5 text-[#8CA8FF]" />
-            <span lang="si" className="font-sinhala">
-              {speechRate <= 0.85 ? 'සෙමින්' : 'සාමාන්‍ය'}
-            </span>
+            <span>{speechRate <= 0.85 ? 'Slow' : 'Normal'}</span>
           </button>
         </div>
       )}
@@ -1168,10 +1215,10 @@ export const BookContainer: React.FC<BookContainerProps> = ({
           }}
           className="fixed z-50 pointer-events-none max-w-[250px] px-3.5 py-2 rounded-xl bg-[#0F172E] border border-[rgba(129,140,248,0.65)] shadow-[0_12px_30px_rgba(0,0,0,0.68)] text-center"
         >
-          <p className="text-[11px] font-semibold text-[#9CB8FF] leading-tight">
+          <p className="text-xs font-medium text-[#A9C2FF] leading-tight">
             {hoveredWord.vocab.word}
           </p>
-          <p lang="si" className="text-sm font-bold font-sinhala text-[#FFFFFF] mt-0.5 leading-snug">
+          <p lang="si" className="text-[14.5px] font-semibold font-sinhala text-[#F3F6FC] mt-1 leading-[1.65]">
             {hoveredWord.vocab.sinhalaMeaning}
           </p>
         </div>
@@ -1179,14 +1226,14 @@ export const BookContainer: React.FC<BookContainerProps> = ({
 
       {/* Floating Word Meaning Popup with "Save to My Words" Button */}
       {inspectingWord && (
-        <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.5rem)] max-w-md p-4 rounded-2xl bg-[#101830] text-[#F1F5F9] shadow-2xl border border-[rgba(129,140,248,0.4)] flex flex-col gap-3">
+        <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.5rem)] max-w-md p-4 rounded-2xl bg-[#101830] text-[#E7EDF7] shadow-2xl border border-[rgba(129,140,248,0.38)] flex flex-col gap-3">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <h3 className="text-lg font-serif font-bold text-[#9CB8FF]">
+              <h3 className="text-lg font-serif font-semibold text-[#A9C2FF]">
                 {inspectingWord.word}
               </h3>
               {inspectingWord.phonetic && (
-                <span className="text-xs text-[#94A3B8] font-mono">
+                <span className="text-xs text-[#9FB0CA] font-mono">
                   {inspectingWord.phonetic}
                 </span>
               )}
@@ -1196,7 +1243,7 @@ export const BookContainer: React.FC<BookContainerProps> = ({
               <button
                 type="button"
                 onClick={() => speechNarrator.speakWord(inspectingWord.word)}
-                className="p-2 rounded-lg bg-[#1A264B] text-[#9CB8FF] hover:bg-[#233366] transition-colors cursor-pointer"
+                className="p-2 rounded-lg bg-[#1A264B] text-[#A9C2FF] hover:bg-[#233366] transition-colors cursor-pointer"
                 title="Listen pronunciation"
               >
                 <Volume2 className="w-4 h-4" />
@@ -1204,7 +1251,7 @@ export const BookContainer: React.FC<BookContainerProps> = ({
               <button
                 type="button"
                 onClick={() => setInspectingWord(null)}
-                className="p-2 rounded-lg text-[#94A3B8] hover:text-[#FFFFFF] hover:bg-[rgba(255,255,255,0.1)] transition-colors cursor-pointer"
+                className="p-2 rounded-lg text-[#9FB0CA] hover:text-[#F8FAFC] hover:bg-[rgba(255,255,255,0.1)] transition-colors cursor-pointer"
                 aria-label="Close word definition"
               >
                 <X className="w-4 h-4" />
@@ -1212,14 +1259,14 @@ export const BookContainer: React.FC<BookContainerProps> = ({
             </div>
           </div>
 
-          <div className="p-3 rounded-xl bg-[#172347] border border-[rgba(129,140,248,0.28)]">
-            <p lang="si" className="text-sm font-bold text-[#FFFFFF] font-sinhala">
+          <div className="p-3.5 rounded-xl bg-[#172347] border border-[rgba(129,140,248,0.26)]">
+            <p lang="si" className="text-[15px] font-semibold text-[#F3F6FC] font-sinhala leading-[1.7]">
               {inspectingWord.sinhalaMeaning}
             </p>
           </div>
 
           {inspectingWord.example && (
-            <p className="text-xs text-[#CBD5E1] leading-relaxed italic">
+            <p className="text-[13px] font-serif text-[#CBD5E5] leading-relaxed italic">
               &ldquo;{inspectingWord.example}&rdquo;
             </p>
           )}
@@ -1250,26 +1297,38 @@ export const BookContainer: React.FC<BookContainerProps> = ({
         </div>
       )}
 
-      {/* Vocabulary, Quiz & Speaking Practice Modals */}
-      <VocabularyModal
-        isOpen={isVocabModalOpen}
-        onClose={() => setIsVocabModalOpen(false)}
-        stories={STORIES}
-        currentStoryId={story.id}
-      />
+      {/* Vocabulary, Quiz & Speaking Practice Modals (Lazy-loaded on demand) */}
+      {isVocabModalOpen && (
+        <Suspense fallback={null}>
+          <VocabularyModal
+            isOpen={isVocabModalOpen}
+            onClose={() => setIsVocabModalOpen(false)}
+            stories={STORIES}
+            currentStoryId={story.id}
+          />
+        </Suspense>
+      )}
 
-      <QuizModal
-        isOpen={isQuizModalOpen}
-        onClose={() => setIsQuizModalOpen(false)}
-        story={story}
-      />
+      {isQuizModalOpen && (
+        <Suspense fallback={null}>
+          <QuizModal
+            isOpen={isQuizModalOpen}
+            onClose={() => setIsQuizModalOpen(false)}
+            story={story}
+          />
+        </Suspense>
+      )}
 
-      <SpeakingPracticeModal
-        isOpen={!!speakingSentence}
-        onClose={() => setSpeakingSentence(null)}
-        sentenceText={speakingSentence?.englishText || ''}
-        sinhalaTranslation={speakingSentence?.sinhalaTranslation}
-      />
+      {speakingSentence && (
+        <Suspense fallback={null}>
+          <SpeakingPracticeModal
+            isOpen={!!speakingSentence}
+            onClose={() => setSpeakingSentence(null)}
+            sentenceText={speakingSentence.englishText}
+            sinhalaTranslation={speakingSentence.sinhalaTranslation}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

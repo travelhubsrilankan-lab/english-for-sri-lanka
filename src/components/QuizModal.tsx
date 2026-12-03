@@ -90,13 +90,10 @@ export const QuizModal: React.FC<QuizModalProps> = ({ isOpen, onClose, story }) 
               <Award className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-sm sm:text-base font-serif font-bold text-[#FFFFFF] truncate">
-                Comprehension Quiz ·{' '}
-                <span lang="si" className="font-sinhala">
-                  ප්‍රශ්නාවලිය
-                </span>
+              <h2 className="text-sm sm:text-base font-serif font-semibold text-[#F3F6FC] truncate">
+                Comprehension Quiz
               </h2>
-              <p className="text-xs text-[#94A3B8] truncate">{story.title}</p>
+              <p className="text-xs text-[#9FB0CA] truncate">{story.title}</p>
             </div>
           </div>
 
@@ -117,8 +114,8 @@ export const QuizModal: React.FC<QuizModalProps> = ({ isOpen, onClose, story }) 
         <div className="p-4 sm:p-6 overflow-y-auto">
           {story.quiz.length === 0 ? (
             <div className="text-center py-8">
-              <p lang="si" className="text-sm font-sinhala text-[#CBD5E1]">
-                මෙම කතාව සඳහා ප්‍රශ්නාවලිය ඉක්මනින් එකතු වනු ඇත.
+              <p className="text-sm text-[#CBD5E1]">
+                Quiz questions for this story will be added soon.
               </p>
               <button
                 type="button"
@@ -140,7 +137,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({ isOpen, onClose, story }) 
               </div>
 
               <div className="flex items-start justify-between gap-3 mb-5">
-                <h3 className="text-base sm:text-lg font-serif font-bold text-[#FFFFFF] leading-snug">
+                <h3 className="text-base sm:text-[18px] font-serif font-medium text-[#F3F6FC] leading-[1.48]">
                   {currentQ.question}
                 </h3>
                 <button
@@ -228,9 +225,9 @@ export const QuizModal: React.FC<QuizModalProps> = ({ isOpen, onClose, story }) 
                   )}
                   <div>
                     <p className="font-bold">
-                      {isCorrect ? 'Correct! · නිවැරදියි!' : 'Not quite right · වැරදියි'}
+                      {isCorrect ? 'Correct!' : 'Not quite right'}
                     </p>
-                    <p lang="si" className="text-xs font-sinhala mt-1 leading-relaxed opacity-90">
+                    <p lang="si" className="text-[13px] font-sinhala mt-1 leading-[1.7] opacity-95">
                       {currentQ.explanation}
                     </p>
                   </div>
@@ -245,7 +242,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({ isOpen, onClose, story }) 
                     onClick={handleSubmitAnswer}
                     className="px-5 py-2.5 rounded-full bg-indigo-cta text-[#FFFFFF] text-xs font-bold disabled:opacity-40 transition-all cursor-pointer whitespace-nowrap min-h-[42px]"
                   >
-                    Check Answer · පිළිතුර බලන්න
+                    Check Answer
                   </button>
                 ) : (
                   <button
@@ -254,8 +251,8 @@ export const QuizModal: React.FC<QuizModalProps> = ({ isOpen, onClose, story }) 
                     className="px-5 py-2.5 rounded-full bg-indigo-cta text-[#FFFFFF] text-xs font-semibold transition-all cursor-pointer whitespace-nowrap min-h-[42px]"
                   >
                     {currentQuestionIndex < story.quiz.length - 1
-                      ? 'Next Question · ඊළඟ ප්‍රශ්නය'
-                      : 'See Results · ප්‍රතිඵලය බලන්න'}
+                      ? 'Next Question'
+                      : 'See Results'}
                   </button>
                 )}
               </div>
@@ -266,10 +263,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({ isOpen, onClose, story }) 
                 <Award className="w-7 h-7" />
               </div>
               <h3 className="text-xl font-serif font-bold text-[#FFFFFF] mb-1">
-                Quiz Completed! ·{' '}
-                <span lang="si" className="font-sinhala">
-                  විශිෂ්ටයි!
-                </span>
+                Quiz Completed!
               </h3>
               <p className="text-sm text-[#CBD5E1] mb-2 tabular-nums">
                 You scored <span className="font-bold text-[#8CA8FF]">{score}</span> out of{' '}
@@ -295,7 +289,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({ isOpen, onClose, story }) 
                   onClick={onClose}
                   className="px-5 py-2.5 rounded-full bg-indigo-cta text-[#FFFFFF] font-bold text-xs transition-all cursor-pointer whitespace-nowrap min-h-[42px]"
                 >
-                  Done · අවසන්
+                  Done
                 </button>
               </div>
             </div>

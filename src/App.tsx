@@ -1,13 +1,32 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react';
 import { STORIES } from './data/stories';
-import { BookContainer } from './components/BookContainer';
 import { TableOfContentsPage } from './components/TableOfContentsPage';
-import { GamesPage } from './components/GamesPage';
-import { WordbookPage } from './components/WordbookPage';
-import { AnalyticsPage } from './components/AnalyticsPage';
-import { InfoPages } from './components/InfoPages';
 import { UserProgressProvider, useUserProgress } from './context/UserProgressContext';
 import { soundEffects } from './utils/audio';
+
+const BookContainer = lazy(() =>
+  import('./components/BookContainer').then((m) => ({ default: m.BookContainer }))
+);
+const GamesPage = lazy(() =>
+  import('./components/GamesPage').then((m) => ({ default: m.GamesPage }))
+);
+const WordbookPage = lazy(() =>
+  import('./components/WordbookPage').then((m) => ({ default: m.WordbookPage }))
+);
+const AnalyticsPage = lazy(() =>
+  import('./components/AnalyticsPage').then((m) => ({ default: m.AnalyticsPage }))
+);
+const InfoPages = lazy(() =>
+  import('./components/InfoPages').then((m) => ({ default: m.InfoPages }))
+);
+
+const RouteLoadingFallback = () => (
+  <div className="w-full max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 py-12 flex items-center justify-center min-h-[50vh]">
+    <div className="flex items-center gap-3 px-5 py-3 rounded-2xl bg-[rgba(15,23,46,0.92)] border border-[rgba(165,180,252,0.18)] text-xs font-medium text-[#CBD5E1]">
+      <span>Loading...</span>
+    </div>
+  </div>
+);
 import {
   Home,
   Sparkles,
@@ -46,7 +65,20 @@ function AppShell() {
   } = useUserProgress();
 
   useEffect(() => {
-    recordDailyVisit();
+    const schedule =
+      typeof window.requestIdleCallback === 'function'
+        ? (cb: () => void) => window.requestIdleCallback(cb, { timeout: 2000 })
+        : (cb: () => void) => window.setTimeout(cb, 1000);
+    const id = schedule(() => {
+      recordDailyVisit();
+    });
+    return () => {
+      if (typeof window.cancelIdleCallback === 'function' && typeof window.requestIdleCallback === 'function') {
+        window.cancelIdleCallback(id as number);
+      } else {
+        window.clearTimeout(id as number);
+      }
+    };
   }, [recordDailyVisit]);
 
   const navigateTo = useCallback((nextRoute: AppRoute, replace = false) => {
@@ -124,15 +156,15 @@ function AppShell() {
   const userInitial = (user?.displayName || user?.email || 'U').charAt(0).toUpperCase();
 
   return (
-    <div className="min-h-screen midnight-indigo-backdrop text-[#F1F5F9] flex flex-col font-sans antialiased">
-      {/* Compact Responsive 3-Zone Top Navigation (No Category Links, 360px Safe) */}
-      <header className="sticky top-0 z-40 bg-[rgba(8,13,28,0.9)] backdrop-blur-md border-b border-[rgba(165,180,252,0.14)]">
-        <div className="max-w-5xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
+    <div className="min-h-screen midnight-indigo-backdrop text-[#E6ECF5] flex flex-col font-sans antialiased">
+      {/* Compact Responsive 3-Zone Top Navigation (Full Desktop Width) */}
+      <header className="sticky top-0 z-40 bg-[rgba(9,14,28,0.88)] backdrop-blur-md border-b border-[rgba(148,163,184,0.14)]">
+        <div className="w-full max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 h-14 sm:h-16 flex items-center justify-between gap-4 sm:gap-8">
           {/* Zone 1: Brand Wordmark */}
           <button
             type="button"
             onClick={handleGoHome}
-            className="text-lg sm:text-xl font-serif font-bold tracking-tight text-[#FFFFFF] whitespace-nowrap shrink-0 cursor-pointer hover:text-[#8FB4FF] transition-colors min-h-[40px] flex items-center"
+            className="text-lg sm:text-[22px] font-serif font-semibold tracking-tight text-[#F3F6FC] whitespace-nowrap shrink-0 cursor-pointer hover:text-[#A9C2FF] transition-colors min-h-[40px] flex items-center"
           >
             StoryGlow
           </button>
@@ -153,9 +185,6 @@ function AppShell() {
             >
               <Sparkles className="w-4 h-4 text-[#8CA8FF]" />
               <span>Practice</span>
-              <span lang="si" className="text-xs font-sinhala opacity-90">
-                / පුහුණුව
-              </span>
             </button>
 
             <button
@@ -182,7 +211,7 @@ function AppShell() {
               className={`md:hidden inline-flex items-center gap-1 px-2 py-2 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors min-h-[40px] ${
                 route.view === 'games' ? 'text-[#8CA8FF] bg-[#152042]' : 'text-[#CBD5E1]'
               }`}
-              title="Practice / පුහුණුව"
+              title="Practice"
             >
               <Sparkles className="w-3.5 h-3.5 text-[#8CA8FF]" />
               <span>Practice</span>
@@ -194,7 +223,7 @@ function AppShell() {
               className={`md:hidden inline-flex items-center gap-1 px-2 py-2 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors min-h-[40px] ${
                 route.view === 'wordbook' ? 'text-[#FCD34D] bg-[#152042]' : 'text-[#CBD5E1]'
               }`}
-              title="My Words / මගේ වචන"
+              title="My Words"
             >
               <Star className="w-3.5 h-3.5 text-[#FBBF24]" />
               <span>Words{savedWords.length > 0 ? ` (${savedWords.length})` : ''}</span>
@@ -301,12 +330,7 @@ function AppShell() {
                 className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full bg-indigo-cta text-[#FFFFFF] text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer min-h-[38px]"
               >
                 <Home className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">
-                  Home / <span lang="si" className="font-sinhala">මුල් පිටුව</span>
-                </span>
-                <span lang="si" className="sm:hidden font-sinhala">
-                  මුල් පිටුව
-                </span>
+                <span>Home</span>
               </button>
             )}
           </div>
@@ -321,54 +345,56 @@ function AppShell() {
 
       {/* Main Content */}
       <main className="flex-1 w-full">
-        {route.view === 'games' ? (
-          <GamesPage
-            stories={STORIES}
-            selectedGameId={route.gameId}
-            onSelectGame={(gameId) => navigateTo({ view: 'games', gameId })}
-            onBackToToc={handleGoHome}
-          />
-        ) : route.view === 'wordbook' ? (
-          <WordbookPage
-            onBackToStories={handleGoHome}
-            onSelectStory={handleSelectStory}
-          />
-        ) : route.view === 'analytics' ? (
-          <AnalyticsPage
-            onBackHome={handleGoHome}
-            onSelectStory={handleSelectStory}
-          />
-        ) : route.view === 'info' ? (
-          <InfoPages
-            page={route.page}
-            onNavigateInfo={handleSelectInfoPage}
-            onBackHome={handleGoHome}
-          />
-        ) : route.view === 'toc' ? (
-          <TableOfContentsPage
-            stories={STORIES}
-            selectedCategoryId={selectedCategoryId}
-            onSelectCategory={handleSelectCategory}
-            onSelectStory={handleSelectStory}
-            onOpenWordbook={handleOpenMyWords}
-          />
-        ) : (
-          <BookContainer
-            story={currentStory}
-            onBackToStories={handleGoHome}
-          />
-        )}
+        <Suspense fallback={<RouteLoadingFallback />}>
+          {route.view === 'games' ? (
+            <GamesPage
+              stories={STORIES}
+              selectedGameId={route.gameId}
+              onSelectGame={(gameId) => navigateTo({ view: 'games', gameId })}
+              onBackToToc={handleGoHome}
+            />
+          ) : route.view === 'wordbook' ? (
+            <WordbookPage
+              onBackToStories={handleGoHome}
+              onSelectStory={handleSelectStory}
+            />
+          ) : route.view === 'analytics' ? (
+            <AnalyticsPage
+              onBackHome={handleGoHome}
+              onSelectStory={handleSelectStory}
+            />
+          ) : route.view === 'info' ? (
+            <InfoPages
+              page={route.page}
+              onNavigateInfo={handleSelectInfoPage}
+              onBackHome={handleGoHome}
+            />
+          ) : route.view === 'toc' ? (
+            <TableOfContentsPage
+              stories={STORIES}
+              selectedCategoryId={selectedCategoryId}
+              onSelectCategory={handleSelectCategory}
+              onSelectStory={handleSelectStory}
+              onOpenWordbook={handleOpenMyWords}
+            />
+          ) : (
+            <BookContainer
+              story={currentStory}
+              onBackToStories={handleGoHome}
+            />
+          )}
+        </Suspense>
       </main>
 
       {/* Editorial & Legal Footer */}
-      <footer className="py-7 px-4 bg-[rgba(7,11,24,0.88)] border-t border-[rgba(165,180,252,0.12)] text-xs text-[#94A3B8]">
-        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <footer className="py-7 px-4 sm:px-6 lg:px-10 bg-[rgba(7,11,22,0.9)] border-t border-[rgba(148,163,184,0.14)] text-xs text-[#9FB0CA]">
+        <div className="w-full max-w-[1380px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="text-center sm:text-left">
-            <p className="text-[#CBD5E1] font-medium font-sinhala" lang="si">
-              StoryGlow · ශ්‍රී ලාංකික පාඨකයන් සඳහා සරල ඉංග්‍රීසි කතා පුස්තකාලය
+            <p className="text-[#CBD5E1] font-medium">
+              StoryGlow · English Story Library for Sri Lankan Learners
             </p>
             <p className="text-[11px] text-[#64748B] mt-1">
-              © {new Date().getFullYear()} StoryGlow. Free bilingual reading, quizzes &amp; vocabulary practice.
+              © {new Date().getFullYear()} StoryGlow. Free reading, quizzes &amp; vocabulary practice.
             </p>
           </div>
 

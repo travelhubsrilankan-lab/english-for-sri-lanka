@@ -149,7 +149,7 @@ service cloud.firestore {
       match /savedWords/{wordId} {
         allow get: if isValidId(userId) && isValidId(wordId) && isOwner(userId)
           && exists(/databases/$(database)/documents/users/$(userId));
-        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow list: if isOwner(userId);
         allow create: if isValidId(userId) && isValidId(wordId) && isOwner(userId)
           && exists(/databases/$(database)/documents/users/$(userId))
           && isValidSavedWord(incoming(), userId);
@@ -166,7 +166,7 @@ service cloud.firestore {
     // 3. Public Aggregate Daily Visitor Counts (Zero PII, Strict +1 Increment Only)
     match /analytics_daily/{dateId} {
       allow get: if isValidDateId(dateId);
-      allow list: if resource.data.date is string && resource.data.visits is int;
+      allow list: if request.query.limit is int && request.query.limit <= 50;
       allow create: if isValidDateId(dateId)
         && isValidDailyAnalytics(incoming(), dateId)
         && incoming().visits == 1;
@@ -181,7 +181,7 @@ service cloud.firestore {
     // 4. Public Aggregate Story Read Counts (Zero PII, Strict +1 Increment Only)
     match /analytics_stories/{storyId} {
       allow get: if isValidId(storyId);
-      allow list: if resource.data.storyId is string && resource.data.views is int;
+      allow list: if request.query.limit is int && request.query.limit <= 50;
       allow create: if isValidId(storyId)
         && isValidStoryAnalytics(incoming(), storyId)
         && incoming().views == 1;

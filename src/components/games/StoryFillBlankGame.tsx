@@ -221,8 +221,8 @@ export const StoryFillBlankGame: React.FC<StoryFillBlankGameProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-4 pt-5 border-t border-[rgba(165,180,252,0.14)]">
           <div className="text-xs text-[#94A3B8]">
             {pool.length === 0 ? (
-              <span lang="si" className="font-sinhala text-[#CBD5E1]">
-                කතා එක් කළ පසු මෙම ක්‍රීඩාව ක්‍රියාත්මක වේ.
+              <span className="text-[#CBD5E1]">
+                This game unlocks once stories with vocabulary are added.
               </span>
             ) : (
               'You can listen to the full sentence after you answer.'

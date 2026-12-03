@@ -112,19 +112,19 @@ function setMetaTag(selector: string, attribute: 'content' | 'href', value: stri
 }
 
 export function syncPageSeo(route: AppRoute, activeStory?: Story) {
-  let title = 'StoryGlow | ශ්‍රී ලාංකික ඉංග්‍රීසි කතා පුස්තකාලය';
+  let title = 'StoryGlow | Sri Lankan English Story Library';
   let description =
-    'සිංහල අර්ථ, ශ්‍රව්‍ය උච්චාරණය සහ ක්‍රීඩා සමඟ සරල ඉංග්‍රීසි කතා කියවා ඉගෙන ගන්න. Read bilingual English stories with Sinhala meanings, audio narration, quizzes, and vocabulary practice on StoryGlow.';
+    'Read engaging English stories with Sinhala word meanings, audio narration, quizzes, and vocabulary practice on StoryGlow.';
 
   if (route.view === 'toc' && route.categoryId) {
     const cat = CATEGORIES.find((c) => c.id === route.categoryId);
     if (cat) {
-      title = `${cat.titleEn} (${cat.titleSi}) | StoryGlow`;
-      description = `${cat.descriptionSi}. Read English stories with Sinhala vocabulary and quizzes on StoryGlow.`;
+      title = `${cat.titleEn} | StoryGlow`;
+      description = `Read ${cat.titleEn} English stories with Sinhala vocabulary meanings, audio narration, and quizzes on StoryGlow.`;
     }
   } else if (route.view === 'reader' && activeStory) {
-    title = `${activeStory.title} (${activeStory.titleSi}) | StoryGlow`;
-    description = `${activeStory.summarySi} Read "${activeStory.title}" in English with Sinhala word meanings, audio narration, and quiz on StoryGlow.`;
+    title = `${activeStory.title} | StoryGlow`;
+    description = `Read "${activeStory.title}" in English with Sinhala word meanings, audio narration, and quiz on StoryGlow.`;
   } else if (route.view === 'games') {
     const gameLabels: Record<ActiveGameId, string> = {
       match: 'Word Match Memory',
@@ -137,12 +137,12 @@ export function syncPageSeo(route: AppRoute, activeStory?: Story) {
       title = `${gameLabels[route.gameId]} | StoryGlow Practice`;
       description = `Play ${gameLabels[route.gameId]} to practice English vocabulary with Sinhala meanings on StoryGlow.`;
     } else {
-      title = 'Practice & පුහුණුව | StoryGlow';
+      title = 'Practice | StoryGlow';
       description =
         'Practice English comprehension quizzes and interactive vocabulary games with Sinhala meanings on StoryGlow.';
     }
   } else if (route.view === 'wordbook') {
-    title = 'My Words & Flashcards · මගේ වචන | StoryGlow';
+    title = 'My Words & Flashcards | StoryGlow';
     description =
       'Review your saved English words with Sinhala meanings and interactive flashcards on StoryGlow.';
   } else if (route.view === 'analytics') {
@@ -152,7 +152,7 @@ export function syncPageSeo(route: AppRoute, activeStory?: Story) {
   } else if (route.view === 'info') {
     const infoTitles: Record<InfoPageId, { t: string; d: string }> = {
       about: {
-        t: 'About StoryGlow | ශ්‍රී ලාංකික ඉංග්‍රීසි කතා පුස්තකාලය',
+        t: 'About StoryGlow | Sri Lankan English Story Library',
         d: 'Learn how StoryGlow helps Sri Lankan students and English learners improve reading, listening, and vocabulary through stories and practice.',
       },
       contact: {

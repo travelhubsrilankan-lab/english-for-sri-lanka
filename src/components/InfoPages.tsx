@@ -67,7 +67,7 @@ export const InfoPages: React.FC<InfoPagesProps> = ({
   ];
 
   return (
-    <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+    <div className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10">
       {/* Top Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <button
@@ -76,7 +76,7 @@ export const InfoPages: React.FC<InfoPagesProps> = ({
           className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[rgba(17,25,51,0.92)] hover:bg-[#172245] text-[#E2E8F0] border border-[rgba(165,180,252,0.22)] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
         >
           <ArrowLeft className="w-3.5 h-3.5 text-[#8CA8FF]" />
-              <span>Home / <span lang="si" className="font-sinhala">මුල් පිටුව</span></span>
+              <span>Home</span>
         </button>
 
         <div className="flex flex-wrap items-center gap-1 p-1 bg-[rgba(13,20,41,0.92)] border border-[rgba(165,180,252,0.16)] rounded-xl">
@@ -109,8 +109,8 @@ export const InfoPages: React.FC<InfoPagesProps> = ({
               <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[#FFFFFF]">
                 Learning English Through Stories
               </h1>
-              <p lang="si" className="text-sm font-sinhala text-[#CBD5E1] mt-2 leading-relaxed">
-                ශ්‍රී ලාංකික පාඨකයන්ට හා සිසුන්ට කතා කියවමින් සහ විනෝදජනක පුහුණු ක්‍රීඩා හරහා පහසුවෙන් ඉංග්‍රීසි ඉගෙන ගැනීමට නිර්මාණය කළ අන්තර්ක්‍රියාකාරී වෙබ් අඩවියකි.
+              <p className="text-sm text-[#CBD5E1] mt-2 leading-relaxed">
+                An interactive English reading and vocabulary practice platform designed for Sri Lankan readers and students.
               </p>
             </header>
 
@@ -149,18 +149,10 @@ export const InfoPages: React.FC<InfoPagesProps> = ({
                 <span>4 Curated Story Categories</span>
               </div>
               <ul className="text-xs text-[#CBD5E1] space-y-1.5 leading-relaxed">
-                <li>
-                  · Folk Tales &amp; Parables (<span lang="si" className="font-sinhala">ජන කතා සහ උපමා කතා</span>)
-                </li>
-                <li>
-                  · Village &amp; Everyday Life (<span lang="si" className="font-sinhala">ගැමි ජීවිතය සහ එදිනෙදා කතා</span>)
-                </li>
-                <li>
-                  · Sri Lankan Nature &amp; Wildlife (<span lang="si" className="font-sinhala">ලංකාවේ සොබාදහම සහ සතුන්</span>)
-                </li>
-                <li>
-                  · Inspiring Lives (<span lang="si" className="font-sinhala">ලෝකය වෙනස් කළ අය</span>)
-                </li>
+                <li>· Folk Tales &amp; Parables</li>
+                <li>· Village &amp; Everyday Life</li>
+                <li>· Sri Lankan Nature &amp; Wildlife</li>
+                <li>· Inspiring Lives</li>
               </ul>
             </section>
           </div>
@@ -175,8 +167,8 @@ export const InfoPages: React.FC<InfoPagesProps> = ({
               <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[#FFFFFF]">
                 Get in Touch With Us
               </h1>
-              <p className="text-sm font-sinhala text-[#CBD5E1] mt-2 leading-relaxed">
-                නව කතා යෝජනා, අදහස් හෝ තාක්ෂණික සහාය සඳහා පහත ඊමේල් ලිපිනය හරහා අප හා සම්බන්ධ වන්න.
+              <p className="text-sm text-[#CBD5E1] mt-2 leading-relaxed">
+                Reach out via the email below for new story suggestions, feedback, or technical support.
               </p>
             </header>
 

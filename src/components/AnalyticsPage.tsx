@@ -17,7 +17,7 @@ import {
   ArrowRight,
   Calendar,
 } from 'lucide-react';
-import { db, handleFirestoreError, OperationType } from '../firebase';
+import { db, handleFirestoreError, isOfflineFirestoreError, OperationType } from '../firebase';
 import { STORIES } from '../data/stories';
 import { useUserProgress } from '../context/UserProgressContext';
 import { soundEffects } from '../utils/audio';
@@ -68,12 +68,14 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({
         );
 
         const [dailySnap, storiesSnap] = await Promise.all([
-          getDocs(dailyQ).catch((err) =>
-            handleFirestoreError(err, OperationType.LIST, 'analytics_daily')
-          ),
-          getDocs(storiesQ).catch((err) =>
-            handleFirestoreError(err, OperationType.LIST, 'analytics_stories')
-          ),
+          getDocs(dailyQ).catch((err) => {
+            if (isOfflineFirestoreError(err)) throw err;
+            return handleFirestoreError(err, OperationType.LIST, 'analytics_daily');
+          }),
+          getDocs(storiesQ).catch((err) => {
+            if (isOfflineFirestoreError(err)) throw err;
+            return handleFirestoreError(err, OperationType.LIST, 'analytics_stories');
+          }),
         ]);
 
         if (!active) return;
@@ -94,8 +96,12 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({
         setStoryRows(nextStories);
       } catch (err) {
         if (!active) return;
-        console.error('Analytics fetch failed:', err);
-        setLoadError('සංඛ්‍යාලේඛන දත්ත ලබාගැනීමේදී තාවකාලික දෝෂයක් ඇතිවිය.');
+        if (isOfflineFirestoreError(err)) {
+          setLoadError('You appear to be offline. Community stats will load when connected.');
+        } else {
+          console.error('Analytics fetch failed:', err);
+          setLoadError('Unable to load analytics data right now.');
+        }
       } finally {
         if (active) setLoading(false);
       }
@@ -132,7 +138,7 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({
   const completedQuizzesCount = Object.keys(quizScores).length;
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6">
+    <div className="w-full max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10 space-y-6">
       {/* Top Return Button */}
       <div className="flex items-center justify-between">
         <button
@@ -144,12 +150,7 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({
           className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[rgba(17,25,51,0.92)] hover:bg-[#172245] text-[#E2E8F0] border border-[rgba(165,180,252,0.22)] text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4 text-[#8CA8FF]" />
-          <span>
-            Home /{' '}
-            <span lang="si" className="font-sinhala">
-              මුල් පිටුව
-            </span>
-          </span>
+          <span>Home</span>
         </button>
       </div>
 
@@ -159,11 +160,11 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({
           <BarChart3 className="w-4 h-4" />
           <span>StoryGlow Community & Learner Insights</span>
         </div>
-        <h1 className="text-2xl sm:text-4xl font-serif font-bold text-[#FFFFFF]">
+        <h1 className="text-2xl sm:text-4xl font-serif font-semibold text-[#F3F6FC] leading-[1.2]">
           Visitor & Story Analytics
         </h1>
-        <p className="mt-1.5 text-sm font-sinhala text-[#CBD5E1]">
-          දිනකට පැමිණෙන පාඨකයින් සංඛ්‍යාව, වැඩියෙන්ම කියවන කතා සහ ඔබේ ඉගෙනුම් ප්‍රගතිය මෙහි දැක්වේ.
+        <p className="mt-2 text-sm text-[#CBD5E5] leading-[1.68]">
+          Daily visitors, popular stories, and your personal reading progress.
         </p>
 
         {/* Top Summary Stat Cards */}
@@ -176,7 +177,7 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({
             <p className="text-2xl font-bold text-[#FFFFFF] tabular-nums">
               {loading ? '—' : todayVisits}
             </p>
-            <p className="text-[11px] font-sinhala text-[#94A3B8] mt-0.5">අද දින පැමිණීම්</p>
+            <p className="text-[11px] text-[#94A3B8] mt-0.5">Daily visits</p>
           </div>
 
           <div className="p-4 rounded-2xl bg-[#131C38] border border-[rgba(165,180,252,0.16)]">
@@ -187,7 +188,7 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({
             <p className="text-2xl font-bold text-[#6EE7B7] tabular-nums">
               {loading ? '—' : totalVisits}
             </p>
-            <p className="text-[11px] font-sinhala text-[#94A3B8] mt-0.5">සමස්ත පැමිණීම්</p>
+            <p className="text-[11px] text-[#94A3B8] mt-0.5">Past 2 weeks</p>
           </div>
 
           <div className="p-4 rounded-2xl bg-[#131C38] border border-[rgba(165,180,252,0.16)]">
@@ -198,7 +199,7 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({
             <p className="text-2xl font-bold text-[#9CB8FF] tabular-nums">
               {loading ? '—' : totalStoryViews}
             </p>
-            <p className="text-[11px] font-sinhala text-[#94A3B8] mt-0.5">මුළු කතා කියවීම්</p>
+            <p className="text-[11px] text-[#94A3B8] mt-0.5">Story views</p>
           </div>
 
           <div className="p-4 rounded-2xl bg-[#131C38] border border-[rgba(165,180,252,0.16)]">
@@ -209,13 +210,13 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({
             <p className="text-2xl font-bold text-[#FCD34D] tabular-nums">
               {streakCount} {streakCount === 1 ? 'Day' : 'Days'}
             </p>
-            <p className="text-[11px] font-sinhala text-[#94A3B8] mt-0.5">ඔබේ දිනපතා පුහුණුව</p>
+            <p className="text-[11px] text-[#94A3B8] mt-0.5">Daily practice</p>
           </div>
         </div>
       </div>
 
       {loadError && (
-        <div className="p-4 rounded-2xl bg-[rgba(76,5,25,0.55)] border border-[rgba(251,113,133,0.45)] text-xs text-[#FFE4E6] font-sinhala">
+        <div className="p-4 rounded-2xl bg-[rgba(76,5,25,0.55)] border border-[rgba(251,113,133,0.45)] text-xs text-[#FFE4E6]">
           {loadError}
         </div>
       )}
@@ -229,8 +230,8 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({
               <h2 className="text-base font-serif font-bold text-[#FFFFFF]">
                 Daily Visitors (Last 14 Days)
               </h2>
-              <p className="text-xs font-sinhala text-[#94A3B8]">
-                දෛනික පාඨක පැමිණීම් ප්‍රස්ථාරය
+              <p className="text-xs text-[#94A3B8]">
+                Daily reader visits chart
               </p>
             </div>
           </div>
@@ -240,8 +241,8 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({
               Loading visitor chart...
             </div>
           ) : dailyRows.length === 0 ? (
-            <div className="h-48 flex items-center justify-center text-xs text-[#94A3B8] font-sinhala">
-              තවමත් දෛනික දත්ත සටහන් වී නැත.
+            <div className="h-48 flex items-center justify-center text-xs text-[#94A3B8]">
+              No daily visitor data recorded yet.
             </div>
           ) : (
             <div className="h-52 flex items-end gap-2 pt-6 pb-2 border-b border-[rgba(165,180,252,0.14)]">
@@ -274,20 +275,17 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({
         <section className="bg-[rgba(15,23,46,0.92)] rounded-3xl border border-[rgba(165,180,252,0.18)] p-6">
           <div className="mb-5">
             <h2 className="text-base font-serif font-bold text-[#FFFFFF]">
-              Most Popular Stories ·{' '}
-              <span lang="si" className="font-sinhala">
-                වැඩියෙන්ම කියවූ කතා
-              </span>
+              Most Popular Stories
             </h2>
-            <p lang="si" className="text-xs font-sinhala text-[#94A3B8]">
-              කතාවක් මත ක්ලික් කර කෙලින්ම කියවිය හැක
+            <p className="text-xs text-[#94A3B8]">
+              Click any story to start reading
             </p>
           </div>
 
           {rankedStories.length === 0 ? (
             <div className="h-40 flex flex-col items-center justify-center text-center text-xs text-[#94A3B8]">
-              <p lang="si" className="font-sinhala font-semibold text-[#CBD5E1]">
-                කතා ඉක්මනින් එනවා · Stories coming soon
+              <p className="font-semibold text-[#CBD5E1]">
+                Stories coming soon
               </p>
               <p className="mt-1">Popular reading statistics will appear here as stories are added.</p>
             </div>
@@ -336,7 +334,7 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({
       {/* Personal Progress Summary */}
       <section className="bg-[rgba(15,23,46,0.92)] rounded-3xl border border-[rgba(165,180,252,0.18)] p-6">
         <h2 className="text-base font-serif font-bold text-[#FFFFFF] mb-4">
-          Your Personal Learning Progress · ඔබේ ඉගෙනුම් ප්‍රගතිය
+          Your Personal Learning Progress
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
           <div className="p-4 rounded-2xl bg-[#131C38] border border-[rgba(165,180,252,0.14)] flex items-center gap-3">
@@ -345,7 +343,7 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({
               <p className="text-base font-bold text-[#FFFFFF] tabular-nums">
                 {completedStoryIds.length} / {STORIES.length} Stories
               </p>
-              <p className="text-[#94A3B8] font-sinhala">
+              <p className="text-[#94A3B8]">
                 Quizzes completed: {completedQuizzesCount}
               </p>
             </div>
@@ -357,7 +355,7 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({
               <p className="text-base font-bold text-[#FFFFFF] tabular-nums">
                 {savedWords.length} Words Saved
               </p>
-              <p className="text-[#94A3B8] font-sinhala">
+              <p className="text-[#94A3B8]">
                 Mastered: {savedWords.filter((w) => w.mastered).length} words
               </p>
             </div>
@@ -369,7 +367,7 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({
               <p className="text-base font-bold text-[#FFFFFF] tabular-nums">
                 {bestGameTotal} Game Points
               </p>
-              <p className="text-[#94A3B8] font-sinhala">
+              <p className="text-[#94A3B8]">
                 Combined best scores across 5 games
               </p>
             </div>
